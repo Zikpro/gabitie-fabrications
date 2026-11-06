@@ -41,6 +41,34 @@ class TestCADPack(FrappeTestCase):
 		self.assertEqual(second.status, "Draft")
 		self.assertIsNone(second.issue_date)
 
+	def test_works_order_no_and_version_cannot_be_set_from_outside(self):
+		first = new_pack(works_order_no="WO-99999999", version_no=7).insert()
+		self.assertEqual(first.works_order_no, first.name)
+		self.assertEqual(first.version_no, 0)
+		first.submit()
+		first.cancel()
+
+		copy = frappe.copy_doc(first)
+		copy.docstatus = 0
+		copy.amended_from = first.name
+		copy.works_order_no = "WO-99999999"
+		copy.version_no = 7
+		copy.insert()
+		self.assertEqual(copy.works_order_no, first.name)
+		self.assertEqual(copy.version_no, 1)
+
+	def test_a_second_revision_keeps_the_original_number(self):
+		first = new_pack().insert()
+		first.submit()
+		first.cancel()
+		second = amend(first)
+		second.submit()
+		second.cancel()
+		third = amend(second)
+		self.assertEqual(third.name, f"{first.name}-2")
+		self.assertEqual(third.works_order_no, first.name)
+		self.assertEqual(third.version_no, 2)
+
 	def test_totals_come_from_the_rows(self):
 		pack = new_pack(total_runs=99, total_landings=99)
 		pack.append("runs", {"total_width_mm": 900})

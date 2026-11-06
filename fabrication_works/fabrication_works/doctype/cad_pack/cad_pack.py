@@ -20,9 +20,12 @@ class CADPack(Document):
 			)
 			self.works_order_no = previous.works_order_no
 			self.version_no = cint(previous.version_no) + 1
+		else:
+			self.version_no = 0
 
 	def validate(self):
-		if not self.works_order_no:
+		# Decided here, not by whatever a form, import or API call sent: planning matches jobs on it.
+		if not self.amended_from:
 			self.works_order_no = self.name
 		self.status = STATUS[self.docstatus]
 		self.total_runs = len(self.get("runs") or [])
