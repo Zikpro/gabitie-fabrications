@@ -1,0 +1,412 @@
+{
+ "cad_pack": [
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_ghvu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_break_fbcd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_qxgw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "CAD Pack",
+   "read_only": 1
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Data",
+   "label": "naming_series",
+   "options": "WO-80020.###.",
+   "default": "WO-80020.###."
+  }
+ ],
+ "staircase_run": [
+  {
+   "fieldname": "staircase_spec_name",
+   "fieldtype": "Data",
+   "label": "Staircase Spec Name"
+  },
+  {
+   "fieldname": "staircase_type",
+   "fieldtype": "Select",
+   "label": "Staircase Type",
+   "options": "Run\nLanding",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "Run"
+  },
+  {
+   "fieldname": "staircase_display_label",
+   "fieldtype": "Data",
+   "label": "Staircase Display Label",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_break_ghuv",
+   "fieldtype": "Section Break",
+   "label": "Specification"
+  },
+  {
+   "fieldname": "dimensions_column",
+   "fieldtype": "Column Break",
+   "label": "Run Dimensions"
+  },
+  {
+   "fieldname": "handrail_ddesign",
+   "fieldtype": "Data",
+   "label": "Handrail Design"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Data",
+   "label": "Quantity"
+  },
+  {
+   "fieldname": "pitch",
+   "fieldtype": "Data",
+   "label": "Pitch (degrees)"
+  },
+  {
+   "fieldname": "floor_to_floor_height",
+   "fieldtype": "Data",
+   "label": "Floor to Floor Height (mm)"
+  },
+  {
+   "fieldname": "total_going_floor_length",
+   "fieldtype": "Data",
+   "label": "Total Going/Floor Length (mm)"
+  },
+  {
+   "fieldname": "total_width",
+   "fieldtype": "Data",
+   "label": "Total Width (mm)"
+  },
+  {
+   "fieldname": "tread_rise",
+   "fieldtype": "Data",
+   "label": "Tread Rise (mm)"
+  },
+  {
+   "fieldname": "tread_going",
+   "fieldtype": "Data",
+   "label": "Tread Going (mm)"
+  },
+  {
+   "fieldname": "steps",
+   "fieldtype": "Data",
+   "label": "Steps"
+  },
+  {
+   "fieldname": "treads",
+   "fieldtype": "Data",
+   "label": "Treads"
+  },
+  {
+   "fieldname": "column_break_gfmy",
+   "fieldtype": "Column Break",
+   "label": "Landing"
+  },
+  {
+   "fieldname": "landing_width_mm",
+   "fieldtype": "Data",
+   "label": "Landing Width (mm)"
+  },
+  {
+   "fieldname": "landing_length_mm",
+   "fieldtype": "Data",
+   "label": "Landing Length (mm)"
+  },
+  {
+   "fieldname": "handrail_length_mm",
+   "fieldtype": "Data",
+   "label": "Handrail Length (mm)"
+  },
+  {
+   "fieldname": "landing_height_mm",
+   "fieldtype": "Data",
+   "label": "Landing Height (mm)"
+  },
+  {
+   "fieldname": "landing_support",
+   "fieldtype": "Data",
+   "label": "Landing Support"
+  },
+  {
+   "fieldname": "section_break_zkbl",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "things_to_note",
+   "fieldtype": "Text Editor",
+   "label": "Things To Note"
+  },
+  {
+   "fieldname": "lft",
+   "fieldtype": "Data",
+   "label": "Left",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rgt",
+   "fieldtype": "Data",
+   "label": "Right",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Is Group",
+   "default": "0"
+  }
+ ],
+ "item_category": [
+  {
+   "fieldname": "name1",
+   "fieldtype": "Data",
+   "label": "Name"
+  },
+  {
+   "fieldname": "desciption",
+   "fieldtype": "Data",
+   "label": "Description",
+   "in_list_view": 1
+  }
+ ],
+ "quotation_fields": [
+  {
+   "fieldname": "custom_item_category",
+   "fieldtype": "Link",
+   "label": "Item Category",
+   "options": "Item Category - Enquiry",
+   "reqd": 1,
+   "in_list_view": 1,
+   "insert_after": "items_section"
+  },
+  {
+   "fieldname": "custom_section_break_bk1d3",
+   "fieldtype": "Section Break",
+   "label": "Note",
+   "insert_after": "custom_bundle"
+  },
+  {
+   "fieldname": "custom_customer_note",
+   "fieldtype": "Text Editor",
+   "label": "Customer Note - On Quote",
+   "options": "\t\t\t\t",
+   "insert_after": "custom_section_break_bk1d3"
+  },
+  {
+   "fieldname": "custom_column_break_zu2yh",
+   "fieldtype": "Column Break",
+   "insert_after": "custom_customer_note"
+  },
+  {
+   "fieldname": "custom_customer_description",
+   "fieldtype": "Text Editor",
+   "label": "Quotation Details - Inhouse Notes ",
+   "insert_after": "custom_column_break_zu2yh"
+  },
+  {
+   "fieldname": "custom_image",
+   "fieldtype": "Attach Image",
+   "label": "Image main",
+   "insert_after": "custom_building_illustrations"
+  },
+  {
+   "fieldname": "custom_quotation_for_staircase",
+   "fieldtype": "Tab Break",
+   "label": "Staircase",
+   "insert_after": "custom_add_staircase_optional_extras"
+  },
+  {
+   "fieldname": "custom_staircase_usage",
+   "fieldtype": "Data",
+   "label": "Staircase Usage",
+   "insert_after": "custom_working_to_suit_requirements_for"
+  },
+  {
+   "fieldname": "custom_park_k_category",
+   "fieldtype": "Data",
+   "label": "Park K Category",
+   "insert_after": "custom_staircase_usage"
+  },
+  {
+   "fieldname": "custom_staircase_design",
+   "fieldtype": "Data",
+   "label": "Staircase Design",
+   "insert_after": "custom_column_break_1jyol"
+  },
+  {
+   "fieldname": "custom_total_staircase_height_mm",
+   "fieldtype": "Data",
+   "label": "Total Staircase Height (mm)",
+   "insert_after": "custom_staircase_design"
+  },
+  {
+   "fieldname": "custom_tread_design1",
+   "fieldtype": "Select",
+   "label": "Tread Design",
+   "options": "Open\nExtended\nClosed",
+   "insert_after": "custom_total_staircase_height_mm"
+  },
+  {
+   "fieldname": "custom_tread_design",
+   "fieldtype": "Select",
+   "label": "Tread Material",
+   "options": "\n3mm Durbar (light use)\n4.5mm Durbar\n6mm Durbar\n3mm Flat Sheet\n4.5mm Flat Tread\n6mm Flat Tread\n4.5mm Pan Tread\n6mm Pan Tread\nMesh Tread 41/100\nMesh Tread 25x3 20BPG\nMesh Tread 30x3 20BPG\nMesh Tread 25x5 20BPG\nMesh Tread 25x3 35BPG\nMesh Tread 30x3 35BPG\nMesh Tread 25x5 35BPG\nWooden Treads\n3mm Stainless Diamond Plate",
+   "insert_after": "custom_tread_design1"
+  },
+  {
+   "fieldname": "custom_stringer_bar",
+   "fieldtype": "Select",
+   "label": "Stringer Bar",
+   "options": " \nBasic - Box Section\n100x50 Box 0.74kN\n50x100mm\n150 x 75 x 18 PFC\n180 x 75 x 20 PFC\n180 x 90 x 26 PFC\n200 x 90 x 30PFC\n260 x 90 x 35 PFC\n300 x 90 x 41 PFC\nCenter Spine 120x60x3.5\nCenter Spine 200x100x6.3\nflat 200mmx8mm\nflat 220mmx8mm\nflat 200mmx10mm\nflat 200mmx12mm\nflat 220mmx10mm\nflat 250mmx10mm\nflat 250mmx12mm\nflat 300mmx10mm\nflat 300mmx12mm\nTop Mount 100x50x3 \nTop Mount 100x50x3mm Triple (wide stair)\nBasic - Box Section 50x100mm\nCustomer Defined\nSpiral",
+   "insert_after": "custom_tread_design"
+  },
+  {
+   "fieldname": "custom_stinger_style",
+   "fieldtype": "Select",
+   "label": "Stinger Style",
+   "options": " \nStandard\nCranked Top\nCranked Bottom\nCranked Top and Bottom",
+   "insert_after": "custom_stringer_bar"
+  },
+  {
+   "fieldname": "custom_staircase_mount",
+   "fieldtype": "Select",
+   "label": "Staircase Mount",
+   "options": " \nStandard Mount\nFlush Mount",
+   "insert_after": "custom_stinger_style"
+  },
+  {
+   "fieldname": "custom_top_connection",
+   "fieldtype": "Select",
+   "label": "Top Connection",
+   "options": " \nL Bracket\nFace Fixed\nCustom\nTo be Confirmed",
+   "insert_after": "custom_staircase_mount"
+  },
+  {
+   "fieldname": "custom_bottom_connection",
+   "fieldtype": "Select",
+   "label": "Bottom Connection",
+   "options": " \nStandard for 12mm fixing\nInverted for 12mm fixing\nCustom",
+   "insert_after": "custom_top_connection"
+  },
+  {
+   "fieldname": "custom_staircase_items",
+   "fieldtype": "Table",
+   "label": "Staircase Items",
+   "options": "Staircase Run",
+   "insert_after": "custom_bottom_connection"
+  }
+ ],
+ "sales_order_fields": [
+  {
+   "fieldname": "custom_item_category",
+   "fieldtype": "Link",
+   "label": "Item Category",
+   "options": "Item Category - Enquiry",
+   "in_list_view": 1,
+   "insert_after": "items_section"
+  },
+  {
+   "fieldname": "custom_section_break_ajsxg",
+   "fieldtype": "Section Break",
+   "insert_after": "items"
+  },
+  {
+   "fieldname": "custom_custom_customer_description",
+   "fieldtype": "Link",
+   "label": "Quotation Number",
+   "options": "Quotation",
+   "insert_after": "custom_section_break_ajsxg"
+  },
+  {
+   "fieldname": "custom_customer_note",
+   "fieldtype": "Text",
+   "label": "customer_note",
+   "insert_after": "custom_custom_customer_description"
+  },
+  {
+   "fieldname": "custom_customer_description",
+   "fieldtype": "Text",
+   "label": "customer_description",
+   "insert_after": "custom_customer_note"
+  },
+  {
+   "fieldname": "custom_tprod",
+   "fieldtype": "Tab Break",
+   "label": "TPROD",
+   "insert_after": "connections_tab"
+  },
+  {
+   "fieldname": "custom_production_stage",
+   "fieldtype": "Select",
+   "label": "Production Stage",
+   "options": "Dispatched\nReady For Dispatch\nInstallation\nFinal Checks - QC / Drawings / Fixings\nFinisher Stage\nSnags\nSub-contracted\nIn Production\nApproved / Awaiting CAD production\nAwaiting Approval\nIn CAD\nAwaiting CAD\nNew\nProforma Stage\nRemedial\nCancelled",
+   "in_list_view": 1,
+   "insert_after": "custom_tprod"
+  },
+  {
+   "fieldname": "custom_production_status",
+   "fieldtype": "Select",
+   "label": "Production Status",
+   "options": "On Track\nAt Risk\nDelayed\nHOLD",
+   "in_list_view": 1,
+   "insert_after": "custom_production_stage"
+  },
+  {
+   "fieldname": "custom_finish",
+   "fieldtype": "Data",
+   "label": "Finish",
+   "insert_after": "custom_production_status"
+  },
+  {
+   "fieldname": "custom_logisitics_",
+   "fieldtype": "Select",
+   "label": "Logisitics ",
+   "options": "Assemble - Gfab\nAssemble - Sil\nCollection\nCourier\nDelivery - Finnegans\nDelivery - GABT\nDelivery - M&C\nDelivery - Sil\nDelivery - SJ Logistics\nDelivery K Transport\nPallet Network\nDelivery - Parkfield",
+   "insert_after": "custom_finish"
+  },
+  {
+   "fieldname": "custom_production_notes",
+   "fieldtype": "Small Text",
+   "label": "Production Notes",
+   "insert_after": "custom_logisitics_"
+  }
+ ]
+}

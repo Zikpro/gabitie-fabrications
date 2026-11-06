@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "creation": "2026-11-07 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "handrail_balustrade",
+  "total_height_ftf_mm",
+  "total_going_mm",
+  "total_width_mm",
+  "bottom_tread_rise_mm",
+  "tread_going_mm",
+  "no_of_treads",
+  "tread_type",
+  "handrails",
+  "bottom_design",
+  "handrail_extension_300mm",
+  "staircase_pitch"
+ ],
+ "fields": [
+  {
+   "fieldname": "handrail_balustrade",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Handrail / Balustrade"
+  },
+  {
+   "fieldname": "total_height_ftf_mm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total Height FTF (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_going_mm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total Going (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_width_mm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total Width (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "bottom_tread_rise_mm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Bottom Tread Rise (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "tread_going_mm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Tread Going (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "no_of_treads",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "No. of Treads",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "tread_type",
+   "fieldtype": "Select",
+   "label": "Tread Open/Extended/Closed/Mesh",
+   "options": "\nOpen\nExtended\nClosed\nMesh"
+  },
+  {
+   "fieldname": "handrails",
+   "fieldtype": "Select",
+   "label": "Handrails",
+   "options": "\nBoth\nLeft\nRight"
+  },
+  {
+   "fieldname": "bottom_design",
+   "fieldtype": "Select",
+   "label": "Bottom Design",
+   "options": "\nStd 50 x 100 mm Box\n8 x 250 mm Flat\nNone"
+  },
+  {
+   "fieldname": "handrail_extension_300mm",
+   "fieldtype": "Check",
+   "label": "300 mm Handrail Extension"
+  },
+  {
+   "fieldname": "staircase_pitch",
+   "fieldtype": "Float",
+   "label": "Staircase Pitch (degrees)",
+   "non_negative": 1,
+   "precision": "2"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Fabrication Works",
+ "name": "CAD Pack Run",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

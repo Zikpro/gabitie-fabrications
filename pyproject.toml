@@ -1,0 +1,25 @@
+[project]
+name = "fabrication_works"
+authors = [{ name = "Zikpro Ltd", email = "info@zikpro.com" }]
+description = "Works documents for fabrication jobs: CAD Pack, specification carried from the Quotation, and production dates."
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<16.0.0-dev"
+erpnext = ">=15.0.0,<16.0.0-dev"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"
+docstring-code-format = true

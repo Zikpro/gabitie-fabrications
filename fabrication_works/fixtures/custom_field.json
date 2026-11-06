@@ -1,0 +1,132 @@
+[
+ {
+  "doctype": "Custom Field",
+  "name": "Quotation-fabrication_working_days",
+  "dt": "Quotation",
+  "fieldname": "fabrication_working_days",
+  "label": "Fabrication Working Days",
+  "fieldtype": "Int",
+  "insert_after": "production_column_break",
+  "module": "Fabrication Works",
+  "non_negative": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quotation-finish",
+  "dt": "Quotation",
+  "fieldname": "finish",
+  "label": "Finish",
+  "fieldtype": "Select",
+  "insert_after": "production_section",
+  "module": "Fabrication Works",
+  "options": "\nNone\nGalvanised\nPowdercoated\nGalvanised + powdercoated"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quotation-finishing_working_days",
+  "dt": "Quotation",
+  "fieldname": "finishing_working_days",
+  "label": "Finishing Working Days",
+  "fieldtype": "Int",
+  "insert_after": "fabrication_working_days",
+  "module": "Fabrication Works",
+  "non_negative": 1,
+  "description": "0 when there is no finish."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quotation-powdercoat_colour",
+  "dt": "Quotation",
+  "fieldname": "powdercoat_colour",
+  "label": "Powdercoat Colour",
+  "fieldtype": "Data",
+  "insert_after": "finish",
+  "module": "Fabrication Works",
+  "depends_on": "eval:doc.finish && doc.finish.toLowerCase().includes('powdercoat')",
+  "description": "For example a RAL code."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quotation-production_column_break",
+  "dt": "Quotation",
+  "fieldname": "production_column_break",
+  "fieldtype": "Column Break",
+  "insert_after": "powdercoat_colour",
+  "module": "Fabrication Works"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quotation-production_section",
+  "dt": "Quotation",
+  "fieldname": "production_section",
+  "label": "Finish and Working Days",
+  "fieldtype": "Section Break",
+  "insert_after": "custom_customer_description",
+  "module": "Fabrication Works"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-fabrication_working_days",
+  "dt": "Sales Order",
+  "fieldname": "fabrication_working_days",
+  "label": "Fabrication Working Days",
+  "fieldtype": "Int",
+  "insert_after": "production_column_break",
+  "module": "Fabrication Works",
+  "non_negative": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-finish",
+  "dt": "Sales Order",
+  "fieldname": "finish",
+  "label": "Finish",
+  "fieldtype": "Select",
+  "insert_after": "production_section",
+  "module": "Fabrication Works",
+  "options": "\nNone\nGalvanised\nPowdercoated\nGalvanised + powdercoated"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-finishing_working_days",
+  "dt": "Sales Order",
+  "fieldname": "finishing_working_days",
+  "label": "Finishing Working Days",
+  "fieldtype": "Int",
+  "insert_after": "fabrication_working_days",
+  "module": "Fabrication Works",
+  "non_negative": 1,
+  "description": "0 when there is no finish."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-powdercoat_colour",
+  "dt": "Sales Order",
+  "fieldname": "powdercoat_colour",
+  "label": "Powdercoat Colour",
+  "fieldtype": "Data",
+  "insert_after": "finish",
+  "module": "Fabrication Works",
+  "depends_on": "eval:doc.finish && doc.finish.toLowerCase().includes('powdercoat')",
+  "description": "For example a RAL code."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-production_column_break",
+  "dt": "Sales Order",
+  "fieldname": "production_column_break",
+  "fieldtype": "Column Break",
+  "insert_after": "powdercoat_colour",
+  "module": "Fabrication Works"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-production_section",
+  "dt": "Sales Order",
+  "fieldname": "production_section",
+  "label": "Finish and Working Days",
+  "fieldtype": "Section Break",
+  "insert_after": "custom_customer_description",
+  "module": "Fabrication Works"
+ }
+]

@@ -1,0 +1,95 @@
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import getdate, nowdate
+
+from fabrication_works.tests.helpers import COMPANY, ensure_world, new_pack
+
+
+def amend(document):
+	"""What the Amend button does: a draft copy pointing at the cancelled version."""
+	copy = frappe.copy_doc(document)
+	copy.docstatus = 0
+	copy.amended_from = document.name
+	return copy.insert()
+
+
+class TestCADPack(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		ensure_world()
+
+	def test_new_number_uses_the_works_order_series(self):
+		pack = new_pack().insert()
+		self.assertRegex(pack.name, r"^WO-\d{8}$")
+		self.assertEqual(pack.works_order_no, pack.name)
+		self.assertEqual(pack.version_no, 0)
+		self.assertEqual(pack.status, "Draft")
+
+	def test_revision_keeps_the_works_order_no_and_counts_the_version(self):
+		first = new_pack().insert()
+		first.submit()
+		self.assertEqual(getdate(first.issue_date), getdate(nowdate()))
+		first.cancel()
+		first.reload()
+		self.assertEqual(first.status, "Cancelled")
+
+		second = amend(first)
+		self.assertEqual(second.name, f"{first.name}-1")
+		self.assertEqual(second.works_order_no, first.name)
+		self.assertEqual(second.version_no, 1)
+		self.assertEqual(second.status, "Draft")
+		self.assertIsNone(second.issue_date)
+
+	def test_totals_come_from_the_rows(self):
+		pack = new_pack(total_runs=99, total_landings=99)
+		pack.append("runs", {"total_width_mm": 900})
+		pack.append("runs", {"total_width_mm": 1000})
+		pack.append("landings", {"width_mm": 950})
+		pack.insert()
+		self.assertEqual((pack.total_runs, pack.total_landings), (2, 1))
+
+	def test_dates_match_the_hand_worked_example(self):
+		pack = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5).insert()
+		self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-18"))
+		self.assertEqual(getdate(pack.fabrication_completion_date), getdate("2026-12-07"))
+		self.assertEqual(getdate(pack.finishing_completion_date), getdate("2026-12-14"))
+
+	def test_good_friday_gives_thursday(self):
+		pack = new_pack(order_date="2027-02-15", fabrication_working_days=25, finishing_working_days=0).insert()
+		self.assertEqual(getdate(pack.dispatch_date), getdate("2027-03-25"))
+
+	def test_override_keeps_the_entered_dispatch_date(self):
+		pack = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5, override_dispatch_date=1, dispatch_date="2026-12-23").insert()
+		self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-23"))
+
+	def test_negative_days_are_refused_by_name_and_value(self):
+		with self.assertRaises(frappe.ValidationError) as caught:
+			new_pack(order_date="2026-11-02", fabrication_working_days=-1).insert()
+		self.assertIn("-1", str(caught.exception))
+
+	def test_date_beyond_the_holiday_list_is_refused_with_what_to_do(self):
+		with self.assertRaises(frappe.ValidationError) as caught:
+			new_pack(order_date="2027-04-20", fabrication_working_days=25, finishing_working_days=0).insert()
+		self.assertIn("Holiday List", str(caught.exception))
+		self.assertIn(COMPANY, str(caught.exception))
+
+	def test_order_before_the_holiday_list_is_refused(self):
+		with self.assertRaises(frappe.ValidationError) as caught:
+			new_pack(order_date="2026-01-05", fabrication_working_days=5, finishing_working_days=0).insert()
+		self.assertIn("first date", str(caught.exception))
+
+	def test_revising_an_old_job_keeps_its_dates_when_the_inputs_did_not_change(self):
+		first = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5).insert()
+		first.submit()
+		first.cancel()
+		frappe.db.set_value("Holiday List", "Fabrication Test Holidays", "from_date", "2027-01-01")
+		try:
+			second = amend(first)
+			self.assertEqual(getdate(second.dispatch_date), getdate("2026-12-18"))
+		finally:
+			frappe.db.set_value("Holiday List", "Fabrication Test Holidays", "from_date", "2026-05-01")
+
+	def test_no_days_entered_leaves_the_dates_blank(self):
+		pack = new_pack(order_date="2026-11-02").insert()
+		self.assertIsNone(pack.dispatch_date)

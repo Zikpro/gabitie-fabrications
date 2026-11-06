@@ -1,0 +1,14 @@
+# Task ledger: Fabrication Works
+
+Append-only. A row stays until Kamran closes it. Statuses: OPEN · CLAIMED-DONE <evidence> <date> · CLOSED by Kamran <date> "<words>".
+
+| ID | Raised | Task | Oracle | Status |
+|---|---|---|---|---|
+| P5 | 2026-11-05 | Field list agreed with Jodie; then kept stable | Requirements v1.3 | OPEN: built `Field List v1.0`, Kamran to send |
+| DIM-1 | 2026-11-07 | Staircase Run dimensions to number fields, keeping non-numeric wording in Things To Note; check the 5 enabled Quotation print formats first | Req G6; Jodie's answer to Field List 7C | OPEN: waits for Jodie |
+| TREAD-1 | 2026-11-07 | Tread type options and carry from Quotation | Field List 7A | OPEN: waits for Jodie |
+| HR-1 | 2026-11-07 | Handrails Both/Left/Right from Quantity | Field List 7B | OPEN: waits for Jodie |
+| CFG-1 | 2026-11-07 | Set May2026 -April 2027 as Gabitie Group Ltd default Holiday List on staging and at go-live (still May 2025 to April 2026) | Plan 4.1 | OPEN |
+| PH2 | 2026-11-05 | Phase 2: Create button, filling, numbering; QF webhook repair | Plan 5 | OPEN |
+| PH3-8 | 2026-11-05 | Phases 3 to 8: prints, Drawing Confirmation, Change Order, integration, testing, go-live | Plan 5 | OPEN |
+| ERR-1 | 2026-11-07 | Pre-existing live errors to review later (WhatsApp KeyError 801, failed outgoing mail, Raven push, duplicate contacts, 9:15 follow-up script) | Kamran: "later on" | OPEN |

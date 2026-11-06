@@ -1,0 +1,93 @@
+{
+ "actions": [],
+ "creation": "2026-11-07 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "after_run",
+  "landing_stringer_design",
+  "height_mm",
+  "width_mm",
+  "length_mm",
+  "alignment_to_landing",
+  "handrail_exit",
+  "landing_posts",
+  "post_bracing"
+ ],
+ "fields": [
+  {
+   "fieldname": "after_run",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Position (after run)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "landing_stringer_design",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Landing Stringer Design",
+   "options": "\nStd 50 x 100 mm Box\n8 x 250 mm Flat\nNone"
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Height (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Width (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "length_mm",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Length (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "alignment_to_landing",
+   "fieldtype": "Select",
+   "label": "Alignment to Landing",
+   "options": "\nLeft\nRight"
+  },
+  {
+   "fieldname": "handrail_exit",
+   "fieldtype": "Select",
+   "label": "Handrail Exit",
+   "options": "\nLeft\nRight\nForward\nNone"
+  },
+  {
+   "fieldname": "landing_posts",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Landing Posts"
+  },
+  {
+   "fieldname": "post_bracing",
+   "fieldtype": "Check",
+   "label": "Post Bracing (over 2 m)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Fabrication Works",
+ "name": "CAD Pack Landing",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

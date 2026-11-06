@@ -1,0 +1,550 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-11-07 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "naming_series",
+  "works_order_no",
+  "version_no",
+  "status",
+  "column_break_ident",
+  "issue_date",
+  "company",
+  "amended_from",
+  "header_section",
+  "sales_order",
+  "quotation",
+  "customer_name",
+  "customer_company_name",
+  "customer_location",
+  "column_break_cust",
+  "customer_lead_no",
+  "order_route",
+  "customer_tel",
+  "customer_email",
+  "classification_section",
+  "column_break_class",
+  "drawing_requirement",
+  "dates_section",
+  "order_date",
+  "fabrication_working_days",
+  "finishing_working_days",
+  "column_break_dates",
+  "fabrication_completion_date",
+  "finishing_completion_date",
+  "dispatch_date",
+  "override_dispatch_date",
+  "summary_tab",
+  "product",
+  "design",
+  "staircase_usage",
+  "part_k_category",
+  "total_height_mm",
+  "total_runs",
+  "total_landings",
+  "column_break_sum",
+  "finish",
+  "powdercoat_colour",
+  "collection_delivery",
+  "assembly",
+  "execution_classification",
+  "structural_drawings_id",
+  "drawings_confirmed",
+  "longest_length_mm",
+  "circa_weight_kg",
+  "additional_section",
+  "additional_details",
+  "specification_tab",
+  "tread_material",
+  "stringer_type",
+  "stringer_style",
+  "staircase_mount",
+  "column_break_spec",
+  "top_connection",
+  "bottom_connection",
+  "balustrade_type",
+  "requires_less_than_100mm_gap",
+  "runs_section",
+  "runs",
+  "landings_section",
+  "landings",
+  "special_section",
+  "special_requirements",
+  "notes_tab",
+  "staircase_picture",
+  "layout_attachment",
+  "notes_section",
+  "customer_notes",
+  "inhouse_notes",
+  "upgrades_notes",
+  "extra_information"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "default": "WO-.########",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "WO-.########",
+   "print_hide": 1,
+   "reqd": 1
+  },
+  {
+   "description": "The original number, the same on every version.",
+   "fieldname": "works_order_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Works Order No.",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "version_no",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nSubmitted\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_ident",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issue_date",
+   "fieldtype": "Date",
+   "label": "Issue Date",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "CAD Pack",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "header_section",
+   "fieldtype": "Section Break",
+   "label": "Customer"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Quotation",
+   "options": "Quotation"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Customer Name"
+  },
+  {
+   "fieldname": "customer_company_name",
+   "fieldtype": "Data",
+   "label": "Company Name"
+  },
+  {
+   "fieldname": "customer_location",
+   "fieldtype": "Data",
+   "label": "Customer Location"
+  },
+  {
+   "fieldname": "column_break_cust",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer_lead_no",
+   "fieldtype": "Data",
+   "label": "Customer Lead No."
+  },
+  {
+   "fieldname": "order_route",
+   "fieldtype": "Data",
+   "label": "Order Route"
+  },
+  {
+   "fieldname": "customer_tel",
+   "fieldtype": "Data",
+   "label": "Customer Tel"
+  },
+  {
+   "fieldname": "customer_email",
+   "fieldtype": "Data",
+   "label": "Customer Email"
+  },
+  {
+   "fieldname": "classification_section",
+   "fieldtype": "Section Break",
+   "label": "Classification"
+  },
+  {
+   "fieldname": "column_break_class",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "drawing_requirement",
+   "fieldtype": "Select",
+   "label": "Drawing Requirement",
+   "options": "\nCustomer drawings + sign-off\nProduction drawings only\nCAD already done"
+  },
+  {
+   "description": "Working days count a 5-day week and skip the company default Holiday List. The dates are worked out on save.",
+   "fieldname": "dates_section",
+   "fieldtype": "Section Break",
+   "label": "Dates"
+  },
+  {
+   "fieldname": "order_date",
+   "fieldtype": "Date",
+   "label": "Order Date"
+  },
+  {
+   "fieldname": "fabrication_working_days",
+   "fieldtype": "Int",
+   "label": "Fabrication Working Days",
+   "non_negative": 1
+  },
+  {
+   "description": "0 when there is no finish.",
+   "fieldname": "finishing_working_days",
+   "fieldtype": "Int",
+   "label": "Finishing Working Days",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_dates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fabrication_completion_date",
+   "fieldtype": "Date",
+   "label": "Expected Fabrication Completion",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finishing_completion_date",
+   "fieldtype": "Date",
+   "label": "Expected Finishing Completion",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatch_date",
+   "fieldtype": "Date",
+   "label": "Dispatch Date",
+   "read_only_depends_on": "eval:!doc.override_dispatch_date"
+  },
+  {
+   "description": "Tick to enter your own dispatch date.",
+   "fieldname": "override_dispatch_date",
+   "fieldtype": "Check",
+   "label": "Override Dispatch Date"
+  },
+  {
+   "fieldname": "summary_tab",
+   "fieldtype": "Tab Break",
+   "label": "Order Summary"
+  },
+  {
+   "fieldname": "product",
+   "fieldtype": "Data",
+   "label": "Product"
+  },
+  {
+   "fieldname": "design",
+   "fieldtype": "Data",
+   "label": "Design"
+  },
+  {
+   "fieldname": "staircase_usage",
+   "fieldtype": "Data",
+   "label": "Staircase Usage"
+  },
+  {
+   "fieldname": "part_k_category",
+   "fieldtype": "Data",
+   "label": "Part K Category"
+  },
+  {
+   "fieldname": "total_height_mm",
+   "fieldtype": "Float",
+   "label": "Total Height (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_runs",
+   "fieldtype": "Int",
+   "label": "Total Runs",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_landings",
+   "fieldtype": "Int",
+   "label": "Total Landings",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_sum",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "finish",
+   "fieldtype": "Select",
+   "label": "Finish",
+   "options": "\nNone\nGalvanised\nPowdercoated\nGalvanised + powdercoated"
+  },
+  {
+   "depends_on": "eval:doc.finish && doc.finish.toLowerCase().includes('powdercoat')",
+   "description": "For example a RAL code.",
+   "fieldname": "powdercoat_colour",
+   "fieldtype": "Data",
+   "label": "Powdercoat Colour"
+  },
+  {
+   "fieldname": "collection_delivery",
+   "fieldtype": "Data",
+   "label": "Collection/Delivery"
+  },
+  {
+   "fieldname": "assembly",
+   "fieldtype": "Check",
+   "label": "Assembly"
+  },
+  {
+   "fieldname": "execution_classification",
+   "fieldtype": "Data",
+   "label": "Execution Classification"
+  },
+  {
+   "fieldname": "structural_drawings_id",
+   "fieldtype": "Data",
+   "label": "Structural Drawings ID"
+  },
+  {
+   "fieldname": "drawings_confirmed",
+   "fieldtype": "Data",
+   "label": "Drawings Confirmed"
+  },
+  {
+   "fieldname": "longest_length_mm",
+   "fieldtype": "Float",
+   "label": "Longest Length (mm)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "circa_weight_kg",
+   "fieldtype": "Float",
+   "label": "Circa Weight Pre-finish (kg)",
+   "non_negative": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "additional_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "additional_details",
+   "fieldtype": "Small Text",
+   "label": "Additional Details"
+  },
+  {
+   "fieldname": "specification_tab",
+   "fieldtype": "Tab Break",
+   "label": "Specification"
+  },
+  {
+   "fieldname": "tread_material",
+   "fieldtype": "Data",
+   "label": "Tread Material"
+  },
+  {
+   "fieldname": "stringer_type",
+   "fieldtype": "Data",
+   "label": "Stringer Type"
+  },
+  {
+   "fieldname": "stringer_style",
+   "fieldtype": "Data",
+   "label": "Stringer Style"
+  },
+  {
+   "fieldname": "staircase_mount",
+   "fieldtype": "Data",
+   "label": "Staircase Mount"
+  },
+  {
+   "fieldname": "column_break_spec",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "top_connection",
+   "fieldtype": "Data",
+   "label": "Top Connection"
+  },
+  {
+   "fieldname": "bottom_connection",
+   "fieldtype": "Data",
+   "label": "Bottom Connection"
+  },
+  {
+   "fieldname": "balustrade_type",
+   "fieldtype": "Data",
+   "label": "Balustrade Type"
+  },
+  {
+   "fieldname": "requires_less_than_100mm_gap",
+   "fieldtype": "Check",
+   "label": "Requires Less Than 100 mm Gap"
+  },
+  {
+   "fieldname": "runs_section",
+   "fieldtype": "Section Break",
+   "label": "Runs"
+  },
+  {
+   "fieldname": "runs",
+   "fieldtype": "Table",
+   "label": "Runs",
+   "options": "CAD Pack Run"
+  },
+  {
+   "fieldname": "landings_section",
+   "fieldtype": "Section Break",
+   "label": "Landings"
+  },
+  {
+   "fieldname": "landings",
+   "fieldtype": "Table",
+   "label": "Landings",
+   "options": "CAD Pack Landing"
+  },
+  {
+   "fieldname": "special_section",
+   "fieldtype": "Section Break",
+   "label": "Special Requirements"
+  },
+  {
+   "fieldname": "special_requirements",
+   "fieldtype": "Table",
+   "label": "Special Requirements",
+   "options": "CAD Pack Special Requirement"
+  },
+  {
+   "fieldname": "notes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notes and Drawings"
+  },
+  {
+   "fieldname": "staircase_picture",
+   "fieldtype": "Attach Image",
+   "label": "Staircase Picture"
+  },
+  {
+   "fieldname": "layout_attachment",
+   "fieldtype": "Attach",
+   "label": "Layout With Dimensions"
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "customer_notes",
+   "fieldtype": "Text Editor",
+   "label": "Customer Notes"
+  },
+  {
+   "fieldname": "inhouse_notes",
+   "fieldtype": "Text Editor",
+   "label": "In-house Notes"
+  },
+  {
+   "fieldname": "upgrades_notes",
+   "fieldtype": "Text Editor",
+   "label": "Upgrades / Non-standard Notes"
+  },
+  {
+   "fieldname": "extra_information",
+   "fieldtype": "Text Editor",
+   "label": "Extra Information"
+  }
+ ],
+ "image_field": null,
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Fabrication Works",
+ "name": "CAD Pack",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "show_title_field_in_link": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "customer_name",
+ "track_changes": 1
+}
