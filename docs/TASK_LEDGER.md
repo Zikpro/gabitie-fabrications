@@ -23,3 +23,4 @@ Append-only. A row stays until Kamran closes it. Statuses: OPEN · CLAIMED-DONE 
 | PRINT-1 | 2026-11-07 | Confirm in review: in-house notes kept off both CAD Pack prints, as the CAD Pack may go to the customer. Workshop may want them | Req section 4 | OPEN |
 | PRINT-2 | 2026-11-07 | Check CAD Pack prints on the copy as PDF with letter head, and pictures once files are restored; side-by-side with the workbook | Plan phase 3 | OPEN |
 | DIM-2 | 2026-11-07 | The enabled Quotation formats print dimensions with raw {{row.field}}: number fields would print 2830.0 and lose 187.50. Conversion needs those formats edited too, or dimensions stay text with numeric validation. Decide with DIM-1 | Read of format_data on the copy | OPEN |
+| PRINT-3 | 2026-11-07 | At go-live, see the letter head image and pictures on the production prints. Kamran 7 Nov: files stay off staging, supersedes the restore in FILES-1 and PRINT-2 | Kamran | OPEN |

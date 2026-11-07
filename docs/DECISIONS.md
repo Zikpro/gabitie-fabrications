@@ -16,3 +16,4 @@
 - 2026-11-07 A Change Order is submitted when sent; approval adds the Sales Order line and revises the CAD Pack. If a follow-up step fails, the customer's approval stands, the reason shows in Approval Problem and staff can Retry. An approved Change Order cannot be cancelled; a reversal is another Change Order.
 - 2026-11-07 Approval leaves the new CAD Pack version as a draft for staff to enter the changed specification, then submit. The new Drawing Confirmation is also a draft, for the revised drawings (R11).
 - 2026-11-07 Which item is the Change of Order line is a setting on Drawing Confirmation Settings, so the item is site data, not code.
+- 2026-11-07 Uploaded files are not copied to staging: not relevant to development (Kamran). Letter head image and pictures are checked on the production site at go-live, if needed.
