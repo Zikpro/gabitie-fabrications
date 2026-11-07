@@ -42,7 +42,7 @@
 		<tr><td class="field-name">Net Increase / Decrease</td><td>{{ doc.time_change_days or 0 }}</td></tr>
 		<tr><td class="field-name">Total Contract Time With Approved Changes</td><td>{{ doc.total_time_days or 0 }}</td></tr>
 	</table>
-	<table style="margin-top: 10px">
+	<table style="margin-top: 10px; page-break-inside: avoid">
 		<tr><td class="field-name">Agreed by</td><td>{{ (doc.agreed_by or "")|e }}</td></tr>
 		<tr><td class="field-name">Date</td><td>{{ frappe.utils.formatdate(doc.date_signed) if doc.date_signed else "" }}</td></tr>
 		<tr><td class="field-name">Signature</td><td>{% if doc.signature %}<img class="signature" src="{{ doc.signature|e }}">{% endif %}</td></tr>

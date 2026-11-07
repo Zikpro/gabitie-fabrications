@@ -21,7 +21,7 @@
 	</table>
 	<div>{{ closing or "" }}</div>
 	{% if doc.customer_notes %}<p><b>Customer Notes</b><br>{{ doc.customer_notes|e }}</p>{% endif %}
-	<table>
+	<table style="page-break-inside: avoid">
 		<tr><td style="width: 25%"><b>Agreed by</b></td><td>{{ (doc.agreed_by or "")|e }}</td></tr>
 		<tr><td><b>Date</b></td><td>{{ frappe.utils.formatdate(doc.date_signed) if doc.date_signed else "" }}</td></tr>
 		<tr><td><b>Signature</b></td><td>{% if doc.signature %}<img class="signature" src="{{ doc.signature|e }}">{% endif %}</td></tr>
