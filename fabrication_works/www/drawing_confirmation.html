@@ -1,6 +1,8 @@
 {% extends "templates/web.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_content %}
+{% include "templates/includes/portal_style.html" %}
+<div class="fw-portal">
 {% if not doc %}
 <h1>{{ title }}</h1>
 <p>{{ refused }}</p>
@@ -40,4 +42,5 @@
 <ul>{% for row in change_orders %}<li><a href="/change-order/{{ row.name|e }}">{{ row.name|e }}</a>: {{ row.status|e }}</li>{% endfor %}</ul>
 {% endif %}
 {% endif %}
+</div>
 {% endblock %}

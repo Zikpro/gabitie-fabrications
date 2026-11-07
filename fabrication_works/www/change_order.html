@@ -1,6 +1,8 @@
 {% extends "templates/web.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_content %}
+{% include "templates/includes/portal_style.html" %}
+<div class="fw-portal">
 {% if not doc %}
 <h1>{{ title }}</h1>
 <p>{{ refused }}</p>
@@ -49,4 +51,5 @@
 	{% endif %}
 </form>
 {% endif %}
+</div>
 {% endblock %}

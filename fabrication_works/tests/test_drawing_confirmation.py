@@ -305,6 +305,17 @@ class TestDrawingConfirmation(FrappeTestCase):
 		self.assertEqual(frappe.db.get_value("Drawing Confirmation", doc.name, "docstatus"), 1)
 		self.assertEqual(frappe.db.get_value("Sales Order", doc.sales_order, "drawing_confirmation_status"), "Approved")
 
+	def test_customer_pages_underline_their_links(self):
+		"""axe link-in-text-block on the copy: links in a sentence were told apart by colour alone."""
+		import os
+
+		www = os.path.join(os.path.dirname(os.path.dirname(__file__)), "www")
+		for page in ("drawing_confirmation.html", "drawing_confirmations.html", "change_order.html"):
+			with open(os.path.join(www, page)) as handle:
+				html = handle.read()
+			self.assertIn("portal_style.html", html, page)
+			self.assertIn('class="fw-portal"', html, page)
+
 	def test_the_email_says_how_to_sign_in_and_find_it(self):
 		doc = self.draft()
 		with patch(SENDMAIL) as mail:
