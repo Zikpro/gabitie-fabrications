@@ -47,7 +47,8 @@ What the install changes on live (all seen on the copy first):
 | 3.5 | System Settings: Login with Email Link stays on (it already is on live) | | |
 | 3.6 | Website Settings: logo alt text, footer (A11Y-1), if Gabitie wants | | |
 | 3.7 | Default working days on each Item Category, and list entries: Gabitie's staff | | |
-| 3.8 | Phase 6 only when built: Webhook records and the read-only API user (WH-1) | | |
+| 3.8 | Phase 6 notifications: run `Gabitie/_build/walks/wh_setup.py` against live with `WH_URL` = Jodie's address and a new `WH_SECRET` (give it to Jodie by a private channel, never email in clear). It makes the ten "Planning: <event>" Webhook records and the "Planning API" role and user, as on the copy | 10 webhooks + API user walked 26/26 (wh_test.py) | |
+| 3.9 | Read-only API user: name it with Gabitie, enable it, Generate Keys on the user, and give Jodie the key and secret privately | read-only proven on the copy | |
 
 ## 4. Smoke on live (with Jodie, as Office)
 
