@@ -170,7 +170,7 @@
   },
   {
    "fieldname": "customer_location",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Customer Location"
   },
   {
@@ -380,7 +380,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-07 16:00:00.000000",
+ "modified": "2026-11-07 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "Construction Change Order",

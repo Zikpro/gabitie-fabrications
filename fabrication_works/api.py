@@ -89,6 +89,22 @@ def working_days(order, quotation):
 	}
 
 
+ADDRESS_LINE = re.compile(r"<br\s*/?>|\n", re.IGNORECASE)
+CONTACT_LINE = re.compile(r"^(phone|mobile|email|e-mail|fax)\s*:", re.IGNORECASE)
+
+
+def address_text(order):
+	"""The address on one line. Its phone and email lines have their own fields, and blank lines are dropped."""
+	raw = order.get("shipping_address") or order.get("address_display") or ""
+	lines = (strip_html(line).strip().strip(",").strip() for line in ADDRESS_LINE.split(raw))
+	return ", ".join(line for line in lines if line and not CONTACT_LINE.match(line))
+
+
+def address_phone(order):
+	name = order.get("shipping_address_name") or order.get("customer_address")
+	return frappe.db.get_value("Address", name, "phone") if name else None
+
+
 def fill_pack(order):
 	"""An order made before this app was installed holds no specification, so its Quotation fills the gaps."""
 	quotation = quotation_of(order)
@@ -107,8 +123,8 @@ def fill_pack(order):
 			"quotation": quotation.name if quotation else None,
 			"company": order.company,
 			"customer_name": order.customer_name,
-			"customer_location": strip_html((order.get("shipping_address") or order.get("address_display") or "").replace("<br>", ", ")).strip(", \n"),
-			"customer_tel": order.get("contact_mobile") or order.get("contact_phone"),
+			"customer_location": address_text(order),
+			"customer_tel": order.get("contact_mobile") or order.get("contact_phone") or address_phone(order),
 			"customer_email": order.get("contact_email"),
 			"order_date": order.transaction_date,
 			"product": ", ".join(dict.fromkeys(row.item_name for row in order.items)),

@@ -76,6 +76,28 @@ class TestMakeCADPack(FrappeTestCase):
 		self.assertEqual(pack.landings[0].width_mm, 950)
 		self.assertEqual(pack.landings[0].landing_posts, "4 posts with bracing")
 
+	def test_a_real_order_with_many_long_lines_saves(self):
+		"""Found on the copy: seven item names joined were too long for Product, so the pack could not be saved."""
+		from fabrication_works.api import fill_pack
+
+		order = frappe.get_doc("Sales Order", self.order().name)
+		names = [f"Mezzanine Handrail-T1 Section {n} Post-Galvanised, kickboards and fixings" for n in range(7)]
+		for name in names:
+			order.append("items", {"item_code": order.items[0].item_code, "item_name": name, "qty": 1})
+		pack = fill_pack(order)
+		self.assertGreater(len(pack.product), 140)
+		pack.insert()
+		self.assertTrue(all(name in pack.product for name in names))
+
+	def test_location_is_the_address_on_one_line_and_the_phone_comes_from_it(self):
+		order = self.order()
+		address = frappe.get_doc({"doctype": "Address", "address_title": "Walk Farm", "address_type": "Shipping", "address_line1": "Walk Farm", "city": "Tring", "country": "United Kingdom", "phone": "07929 000000"}).insert(ignore_permissions=True)
+		raw = "Walk Farm,<br>\nIcknield Way, Tring,<br>\nHP23 4JU, United Kingdom,<br>\n<br>Phone: 07929 000000<br>Email: walk@example.com<br>"
+		frappe.db.set_value("Sales Order", order.name, {"shipping_address": raw, "shipping_address_name": address.name, "contact_mobile": None, "contact_phone": None})
+		pack = make_cad_pack(order.name)
+		self.assertEqual(pack.customer_location, "Walk Farm, Icknield Way, Tring, HP23 4JU, United Kingdom")
+		self.assertEqual(pack.customer_tel, "07929 000000")
+
 	def test_plain_figure_with_mm_is_kept(self):
 		self.assertEqual(make_cad_pack(self.order().name).runs[0].total_width_mm, 900)
 
