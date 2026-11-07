@@ -7,3 +7,5 @@
 | F3 | Office | Issue a Works Order Number | New CAD Pack, save | WO-######## continuing from the last number; dates worked out |
 | F4 | Office | Revise a CAD Pack | Submit, Cancel, Amend, save | WO-########-1; same Works Order No.; version 1 |
 | F5 | Sales | See a refusal stated | Enter negative days, or a date past the Holiday List | Sentence naming the field or list and what to do |
+| F6 | Office | Create a CAD Pack from an order | Submitted Sales Order, Create, CAD Pack, check, save | Header, specification, runs, landings, notes, days filled; unclear figures listed in Extra Information |
+| F7 | Office | Try a second CAD Pack | Create again on the same order | Refused, naming the existing CAD Pack |

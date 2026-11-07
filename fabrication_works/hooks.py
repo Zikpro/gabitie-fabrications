@@ -14,10 +14,10 @@ doc_events = {
 	"Quotation": {"before_insert": "fabrication_works.events.quotation.apply_category_defaults"},
 }
 
-doctype_js = {"Quotation": "public/js/quotation.js"}
+doctype_js = {"Quotation": "public/js/quotation.js", "Sales Order": "public/js/sales_order.js"}
 
 # Only this app's own records. Roles and permissions are set from the front end, never here.
 fixtures = [
-	{"dt": "Custom Field", "filters": [["module", "=", "Fabrication Works"], ["dt", "in", ["Quotation", "Sales Order"]]]},
+	{"dt": "Custom Field", "filters": [["module", "=", "Fabrication Works"], ["dt", "in", ["Quotation", "Sales Order", "Company"]]]},
 	{"dt": "Property Setter", "filters": [["module", "=", "Fabrication Works"]]},
 ]

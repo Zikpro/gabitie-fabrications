@@ -1,6 +1,17 @@
 [
  {
   "doctype": "Custom Field",
+  "name": "Company-issues_cad_packs",
+  "dt": "Company",
+  "fieldname": "issues_cad_packs",
+  "label": "Issues CAD Packs",
+  "fieldtype": "Check",
+  "insert_after": "default_holiday_list",
+  "module": "Fabrication Works",
+  "description": "Offers the Create CAD Pack button on this company's submitted Sales Orders."
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Quotation-fabrication_working_days",
   "dt": "Quotation",
   "fieldname": "fabrication_working_days",

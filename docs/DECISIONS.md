@@ -8,3 +8,5 @@
 - 2026-11-07 Dates recalculate only when order date, working days or company change, so a revision of an old job is not blocked by a later Holiday List.
 - 2026-11-07 A dispatch date past the Holiday List, or an order before it, is refused with what to do rather than guessed.
 - 2026-11-07 Currency precision: the shared standard wants a site-wide setting; a client app must not change that on a customer's site, so each Currency field in this app sets precision 2 and the test checks that.
+- 2026-11-07 Which companies issue CAD Packs is a tick box on Company (Issues CAD Packs), set from the front end, so no company name is in the code. Req U7: on this client, Gabitie Group Ltd only.
+- 2026-11-07 Create fills a new unsaved CAD Pack. Handrails: Quantity 2 fills Both, otherwise blank. Unclear figures stay blank with their wording in Extra Information. These follow the suggestions in Field List section 7, pending Jodie.

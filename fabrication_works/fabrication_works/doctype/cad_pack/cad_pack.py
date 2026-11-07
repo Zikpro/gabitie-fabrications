@@ -6,6 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, getdate, nowdate
 
+from fabrication_works.api import existing_live_pack
 from fabrication_works.dates import dispatch_day, workday
 
 STATUS = {0: "Draft", 1: "Submitted", 2: "Cancelled"}
@@ -28,9 +29,19 @@ class CADPack(Document):
 		if not self.amended_from:
 			self.works_order_no = self.name
 		self.status = STATUS[self.docstatus]
+		self.one_live_pack_per_order()
 		self.total_runs = len(self.get("runs") or [])
 		self.total_landings = len(self.get("landings") or [])
 		self.set_dates()
+
+	def one_live_pack_per_order(self):
+		if not self.sales_order:
+			return
+		other = existing_live_pack(self.sales_order, ignore=self.name)
+		if other:
+			frappe.throw(
+				_("Sales Order {0} already has CAD Pack {1}. Open and revise that one.").format(self.sales_order, other)
+			)
 
 	def before_submit(self):
 		self.issue_date = nowdate()

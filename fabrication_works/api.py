@@ -1,0 +1,137 @@
+import re
+
+import frappe
+from frappe import _
+from frappe.utils import flt, strip_html
+
+from fabrication_works.setup import ITEM_CATEGORY, SPECIFICATION
+
+# Sales Order specification field -> CAD Pack field. The names differ only for these.
+PACK_FIELD = {"staircase_design": "design", "total_height_mm": "total_height_mm"}
+RUN_DIMENSIONS = {
+	"floor_to_floor_height": "total_height_ftf_mm",
+	"total_going_floor_length": "total_going_mm",
+	"total_width": "total_width_mm",
+	"tread_rise": "bottom_tread_rise_mm",
+	"tread_going": "tread_going_mm",
+	"treads": "no_of_treads",
+	"pitch": "staircase_pitch",
+}
+LANDING_DIMENSIONS = {
+	"landing_height_mm": "height_mm",
+	"landing_width_mm": "width_mm",
+	"landing_length_mm": "length_mm",
+}
+CLEAR_NUMBER = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*(?:mm)?\s*$", re.IGNORECASE)
+
+
+def clear_number(value):
+	"""A plain figure, with or without mm. Anything else (a range, "~250", "Spiral") is not guessed at."""
+	match = CLEAR_NUMBER.match(str(value)) if value not in (None, "") else None
+	return flt(match.group(1)) if match else None
+
+
+@frappe.whitelist()
+def make_cad_pack(source_name: str):
+	"""A new, unsaved CAD Pack filled from a submitted Sales Order and its Quotation."""
+	order = frappe.get_doc("Sales Order", source_name)
+	order.check_permission("read")
+	frappe.has_permission("CAD Pack", "create", throw=True)
+	if order.docstatus != 1:
+		frappe.throw(_("Submit Sales Order {0} before creating its CAD Pack.").format(order.name))
+	if not frappe.db.get_value("Company", order.company, "issues_cad_packs"):
+		frappe.throw(
+			_("Company {0} does not issue CAD Packs. If it should, tick Issues CAD Packs on the Company.").format(
+				order.company
+			)
+		)
+	existing = existing_live_pack(order.name)
+	if existing:
+		frappe.throw(_("Sales Order {0} already has CAD Pack {1}. Open and revise that one.").format(order.name, existing))
+	return fill_pack(order)
+
+
+def existing_live_pack(sales_order, ignore=None):
+	filters = {"sales_order": sales_order, "docstatus": ("<", 2)}
+	if ignore:
+		filters["name"] = ("!=", ignore)
+	return frappe.db.get_value("CAD Pack", filters)
+
+
+def quotation_of(order):
+	name = order.get("custom_custom_customer_description") or next(
+		(row.prevdoc_docname for row in order.items if row.get("prevdoc_docname")), None
+	)
+	return frappe.get_doc("Quotation", name) if name else None
+
+
+def fill_pack(order):
+	quotation = quotation_of(order)
+	pack = frappe.new_doc("CAD Pack")
+	pack.update(
+		{
+			"sales_order": order.name,
+			"quotation": quotation.name if quotation else None,
+			"company": order.company,
+			"customer_name": order.customer_name,
+			"customer_location": strip_html((order.get("shipping_address") or order.get("address_display") or "").replace("<br>", ", ")).strip(", \n"),
+			"customer_tel": order.get("contact_mobile") or order.get("contact_phone"),
+			"customer_email": order.get("contact_email"),
+			"order_date": order.transaction_date,
+			"product": ", ".join(dict.fromkeys(row.item_name for row in order.items)),
+			"finish": order.get("finish"),
+			"powdercoat_colour": order.get("powdercoat_colour"),
+			"fabrication_working_days": order.get("fabrication_working_days"),
+			"finishing_working_days": order.get("finishing_working_days"),
+			"customer_notes": order.get("custom_customer_note"),
+			"inhouse_notes": order.get("custom_customer_description"),
+			"staircase_picture": order.get("staircase_picture"),
+		}
+	)
+	if frappe.db.exists("DocType", ITEM_CATEGORY):
+		pack.item_category = order.get("custom_item_category")
+	for fieldname in SPECIFICATION:
+		target = PACK_FIELD.get(fieldname, fieldname)
+		value = order.get(fieldname)
+		pack.set(target, clear_number(value) if target == "total_height_mm" else value)
+	if quotation:
+		if quotation.get("quotation_to") == "Lead":
+			pack.customer_lead_no = quotation.party_name
+		pack.upgrades_notes = quotation.get("custom_additionial_optional_extras_and_upgrades_note")
+	fill_rows(pack, order, quotation)
+	return pack
+
+
+def fill_rows(pack, order, quotation):
+	"""Figures that are not plain numbers stay readable in Extra Information instead of being lost."""
+	unclear = []
+	tread_type = quotation.get("custom_tread_design1") if quotation else None
+	for source in order.get("staircase_items") or []:
+		label = source.get("staircase_spec_name") or source.get("staircase_type")
+		if source.get("staircase_type") == "Run":
+			row = pack.append(
+				"runs",
+				{
+					"handrail_balustrade": source.get("handrail_ddesign"),
+					"tread_type": tread_type,
+					"handrails": "Both" if str(source.get("quantity")).strip() == "2" else None,
+				},
+			)
+			dimensions = RUN_DIMENSIONS
+		elif source.get("staircase_type") == "Landing":
+			row = pack.append("landings", {"landing_posts": source.get("landing_support")})
+			dimensions = LANDING_DIMENSIONS
+		else:
+			continue
+		for from_field, to_field in dimensions.items():
+			value = source.get(from_field)
+			number = clear_number(value)
+			if number is not None:
+				row.set(to_field, number)
+			elif value not in (None, ""):
+				unclear.append(f"{label}, {row.meta.get_label(to_field)}: {value}")
+	if unclear:
+		pack.extra_information = "<p>{}</p><ul>{}</ul>".format(
+			_("From the Quotation, not plain numbers, so please enter the figures above:"),
+			"".join(f"<li>{frappe.utils.escape_html(line)}</li>" for line in unclear),
+		)
