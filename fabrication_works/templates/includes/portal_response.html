@@ -21,7 +21,11 @@
 	canvas.addEventListener("pointerup", () => { drawing = false; });
 	document.getElementById("dc-clear").addEventListener("click", () => { pen.clearRect(0, 0, canvas.width, canvas.height); signed = false; });
 	const message = document.getElementById("dc-message");
+	const buttons = [document.getElementById("dc-approve"), document.getElementById("dc-changes")];
 	async function send(action) {
+		// One response at a time: a double click would otherwise send two.
+		if (buttons.some((button) => button.disabled)) return;
+		buttons.forEach((button) => { button.disabled = true; });
 		message.textContent = "";
 		const body = new URLSearchParams({
 			name: {{ doc.name|tojson }},
@@ -41,6 +45,7 @@
 		let text = "Your response could not be saved. Please try again.";
 		try { text = JSON.parse(JSON.parse(data._server_messages)[0]).message; } catch (e) { /* keep the general message */ }
 		message.textContent = text;
+		buttons.forEach((button) => { button.disabled = false; });
 	}
 	document.getElementById("dc-approve").addEventListener("click", () => send("approve"));
 	document.getElementById("dc-changes").addEventListener("click", () => send("changes"));

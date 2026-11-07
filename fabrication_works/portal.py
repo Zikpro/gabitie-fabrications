@@ -35,17 +35,20 @@ def my_confirmations():
 	)
 
 
-def get_confirmation(name):
-	"""The document, if this user may see it. The same refusal for "not yours" and "no such record"."""
-	sent_to = frappe.db.get_value("Drawing Confirmation", {"name": name, "docstatus": 1}, "customer_email")
+def get_confirmation(name, lock=False):
+	"""The document, if this user may see it. The same refusal for "not yours" and "no such record".
+
+	lock=True holds the row until this request ends, so a second answer sent at the same moment waits and then
+	reads the first one's status, instead of failing on the timestamp check with a message a customer cannot use."""
+	sent_to = frappe.db.get_value("Drawing Confirmation", {"name": name, "docstatus": 1}, "customer_email", for_update=lock)
 	email = my_email()
 	if not email or not sent_to or sent_to.strip().lower() != email:
 		raise frappe.PermissionError(_("This drawing confirmation is not available to you."))
 	return frappe.get_doc("Drawing Confirmation", name)
 
 
-def get_change_order(name):
-	sent_to = frappe.db.get_value("Construction Change Order", {"name": name, "docstatus": 1}, "customer_email")
+def get_change_order(name, lock=False):
+	sent_to = frappe.db.get_value("Construction Change Order", {"name": name, "docstatus": 1}, "customer_email", for_update=lock)
 	email = my_email()
 	if not email or not sent_to or sent_to.strip().lower() != email:
 		raise frappe.PermissionError(_("This change order is not available to you."))
@@ -83,7 +86,7 @@ def clean_signature(signature):
 
 @frappe.whitelist(methods=["POST"])
 def respond(name: str, action: str, confirmed: str | list | None = None, notes: str | None = None, agreed_by: str | None = None, signature: str | None = None):
-	doc = get_confirmation(name)
+	doc = get_confirmation(name, lock=True)
 	if doc.status != SENT:
 		frappe.throw(_("A response has already been recorded for this confirmation: {0}.").format(doc.status))
 	rows = json.loads(confirmed) if isinstance(confirmed, str) and confirmed else (confirmed or [])
@@ -121,7 +124,7 @@ def download_drawings(name: str):
 
 @frappe.whitelist(methods=["POST"])
 def respond_change_order(name: str, action: str, notes: str | None = None, agreed_by: str | None = None, signature: str | None = None, confirmed: str | None = None):
-	doc = get_change_order(name)
+	doc = get_change_order(name, lock=True)
 	if doc.status != SENT:
 		frappe.throw(_("A response has already been recorded for this change order: {0}.").format(doc.status))
 	notes = (notes or "").strip()

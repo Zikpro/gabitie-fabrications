@@ -360,6 +360,34 @@ class TestChangeOrder(FrappeTestCase):
 		for text in (first.name, second.name, "250.00", "-40.00", "Change (before VAT)"):
 			self.assertIn(text, html)
 
+	def test_an_answer_locks_the_record_before_reading_its_status(self):
+		"""Two answers at the same moment: the second must wait for the first and get a sentence, not a timestamp error."""
+		import fabrication_works.portal as portal
+
+		order, _pack, _c = self.world()
+		doc = self.change(order)
+		calls = []
+		real = frappe.db.get_value
+
+		def spy(*args, **kwargs):
+			if args and args[0] == "Construction Change Order":
+				calls.append(kwargs.get("for_update"))
+			return real(*args, **kwargs)
+
+		frappe.set_user(EMAIL)
+		with patch.object(portal.frappe.db, "get_value", side_effect=spy):
+			respond_change_order(doc.name, "changes", notes="Please move it")
+		frappe.set_user("Administrator")
+		self.assertIn(True, calls)
+
+	def test_portal_buttons_cannot_send_twice(self):
+		import os
+
+		path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "templates", "includes", "portal_response.html")
+		with open(path) as handle:
+			script = handle.read()
+		self.assertIn("button.disabled = true", script)
+
 	def test_approve_needs_a_name_and_signature(self):
 		order, _pack, _c = self.world()
 		doc = self.change(order)
