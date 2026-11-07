@@ -98,6 +98,15 @@ class TestChangeOrder(FrappeTestCase):
 		self.assertEqual((doc.original_price, doc.previous_price_changes, doc.price_change, doc.total_price), (100, 0, 250, 350))
 		self.assertEqual((doc.original_time_days, doc.previous_time_changes_days, doc.time_change_days, doc.total_time_days), (30, 0, 3, 33))
 
+	def test_a_new_change_order_shows_its_figures_before_saving(self):
+		"""Found on the copy: Original Price read 0.00 on the new form."""
+		order, _pack, _c = self.world()
+		self.approve(self.change(order, price=250, days=3))
+		doc = make_from_order(order.name)
+		self.assertTrue(doc.is_new())
+		self.assertEqual((doc.original_price, doc.previous_price_changes, doc.total_price), (100, 250, 350))
+		self.assertEqual((doc.original_time_days, doc.previous_time_changes_days, doc.total_time_days), (30, 3, 33))
+
 	def test_second_change_counts_the_first_and_keeps_the_original(self):
 		order, _pack, _c = self.world()
 		self.approve(self.change(order, price=250, days=3))

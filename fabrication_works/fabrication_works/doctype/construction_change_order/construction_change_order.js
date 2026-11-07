@@ -1,4 +1,13 @@
+// The server works the figures out again on save; this only keeps the totals in step while typing.
+function show_totals(frm) {
+	if (frm.doc.docstatus !== 0) return;
+	frm.set_value("total_price", flt(frm.doc.original_price) + flt(frm.doc.previous_price_changes) + flt(frm.doc.price_change));
+	frm.set_value("total_time_days", cint(frm.doc.original_time_days) + cint(frm.doc.previous_time_changes_days) + cint(frm.doc.time_change_days));
+}
+
 frappe.ui.form.on("Construction Change Order", {
+	price_change: show_totals,
+	time_change_days: show_totals,
 	refresh(frm) {
 		if (frm.doc.docstatus === 0 && !frm.is_new()) {
 			frm.page.set_primary_action(__("Send to customer"), () => frm.savesubmit());

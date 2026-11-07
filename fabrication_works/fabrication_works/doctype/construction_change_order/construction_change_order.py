@@ -251,6 +251,8 @@ def make_from_order(source_name: str):
 			"customer_email": pack.customer_email or order.get("contact_email") or frappe.db.get_value("Customer", order.customer, "email_id"),
 		}
 	)
+	# Found on the copy: a new form showed Original Price 0.00 until it was saved.
+	doc.calculate()
 	return doc
 
 
