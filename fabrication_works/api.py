@@ -120,6 +120,8 @@ def fill_pack(order):
 			"staircase_picture": value("staircase_picture", "custom_image"),
 		}
 	)
+	# The form shows the colour from this flag; a new unsaved pack has not fetched it yet.
+	pack.finish_needs_colour = frappe.db.get_value("Finish", pack.finish, "needs_powdercoat_colour") if pack.finish else 0
 	if frappe.db.exists("DocType", ITEM_CATEGORY):
 		pack.item_category = value("custom_item_category")
 	for fieldname, (_label, source) in SPECIFICATION.items():

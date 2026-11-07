@@ -96,6 +96,16 @@ class TestOptionLists(FrappeTestCase):
 		self.assertEqual(frappe.db.get_value("CAD Pack", pack.name, "finish_needs_colour"), 1)
 		self.assertEqual(frappe.db.get_value("CAD Pack", plain.name, "finish_needs_colour"), 0)
 
+	def test_a_new_pack_shows_the_colour_before_it_is_saved(self):
+		# Found on the copy: the colour was hidden on Create -> CAD Pack until the pack was saved.
+		pack = make_cad_pack(making.TestMakeCADPack().order().name)
+		self.assertEqual((pack.finish, pack.finish_needs_colour), ("Powdercoated", 1))
+		frappe.db.set_value("Finish", "Powdercoated", "needs_powdercoat_colour", 0)
+		try:
+			self.assertEqual(make_cad_pack(making.TestMakeCADPack().order().name).finish_needs_colour, 0)
+		finally:
+			frappe.db.set_value("Finish", "Powdercoated", "needs_powdercoat_colour", 1)
+
 	def test_listed_values_carry_from_the_quotation(self):
 		pack = make_cad_pack(making.TestMakeCADPack().order(custom_stringer_bar="Spiral").name)
 		self.assertEqual(pack.stringer_type, "Spiral")
