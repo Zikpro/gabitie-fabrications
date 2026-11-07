@@ -292,6 +292,19 @@ class TestDrawingConfirmation(FrappeTestCase):
 		frappe.clear_cache()
 		self.assertIn("/drawing-confirmations", get_response("me").get_data(as_text=True))
 
+	def test_a_signed_confirmation_cannot_be_cancelled_by_hand(self):
+		"""Found on the copy: cancelling it cleared Approved and the date signed from the Sales Order."""
+		doc = self.sent()
+		frappe.set_user(EMAIL)
+		respond(doc.name, "approve", confirmed=[row.name for row in doc.checklist], agreed_by="A Customer", signature=SIGNATURE)
+		frappe.set_user("Administrator")
+		doc.reload()
+		with self.assertRaises(frappe.ValidationError) as caught:
+			doc.cancel()
+		self.assertIn("Change Order", str(caught.exception))
+		self.assertEqual(frappe.db.get_value("Drawing Confirmation", doc.name, "docstatus"), 1)
+		self.assertEqual(frappe.db.get_value("Sales Order", doc.sales_order, "drawing_confirmation_status"), "Approved")
+
 	def test_the_email_says_how_to_sign_in_and_find_it(self):
 		doc = self.draft()
 		with patch(SENDMAIL) as mail:

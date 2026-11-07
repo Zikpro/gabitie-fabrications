@@ -68,6 +68,11 @@ class DrawingConfirmation(Document):
 		update_order(self.sales_order, SENT, None)
 
 	def before_cancel(self):
+		# Found on the copy: a signed sign-off could be cancelled by hand, clearing Approved from the order.
+		if self.status == APPROVED and not self.flags.replacing:
+			frappe.throw(
+				_("{0} is signed by the customer. To change the drawings now, raise a Change Order: approving it creates the new CAD Pack and confirmation.").format(self.name)
+			)
 		self.status = CANCELLED
 		# An approved Change Order records the confirmation it led to; that must not block revising it.
 		self.ignore_linked_doctypes = ("Construction Change Order",)
@@ -180,6 +185,8 @@ def revise(name: str):
 
 def revise_confirmation(current):
 	pack = frappe.get_doc("CAD Pack", current.cad_pack)
+	# A Change Order replaces even a signed confirmation; staff cannot cancel one by hand.
+	current.flags.replacing = True
 	current.cancel()
 	pack.cancel()
 
