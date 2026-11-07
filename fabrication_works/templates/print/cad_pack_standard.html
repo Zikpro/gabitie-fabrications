@@ -2,7 +2,7 @@
 {{ m.styles() }}
 <div class="cad-pack">
 	<h2>CAD Pack</h2>
-	<table>
+	<table class="head">
 		<tr><td class="field-name">Works Order No.</td><td>{{ doc.works_order_no|e }}</td><td class="field-name">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
 		<tr><td class="field-name">Sales Order</td><td>{{ (doc.sales_order or "")|e }}</td><td class="field-name">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
 		<tr><td class="field-name">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Company Name</td><td>{{ (doc.customer_company_name or "")|e }}</td></tr>

@@ -2,7 +2,7 @@
 {{ m.styles() }}
 <div class="cad-pack">
 	<h2>Specification Chart</h2>
-	<table>
+	<table class="head">
 		<tr><td class="field-name">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
 		<tr><td class="field-name">Order Number</td><td>{{ doc.works_order_no|e }}</td><td class="field-name">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
 		<tr><td class="field-name">Total Height</td><td>{% if doc.total_height_mm %}{{ m.num(doc.total_height_mm) }} mm{% endif %}</td><td class="field-name">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
@@ -65,7 +65,7 @@
 
 	<div class="page">
 		<h2>Specification Layout</h2>
-		<table>
+		<table class="head">
 			<tr><td class="field-name">Customer</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
 			<tr><td class="field-name">Order No</td><td>{{ doc.works_order_no|e }}</td><td class="field-name">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
 			<tr><td class="field-name">Specifications</td><td>{{ (doc.design or "")|e }}{% if doc.total_height_mm %}, {{ m.num(doc.total_height_mm) }} mm{% endif %}</td><td class="field-name">Version</td><td>{{ doc.version_no or 0 }}</td></tr>

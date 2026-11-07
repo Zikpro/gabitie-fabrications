@@ -2,13 +2,16 @@
 {% macro yesno(value) %}{{ "Yes" if value else "No" }}{% endmacro %}
 {% macro styles() %}
 <style>
-.cad-pack { font-size: 10.5pt; }
-.cad-pack h2 { font-size: 14pt; margin: 0 0 8px; }
-.cad-pack h3 { font-size: 11pt; margin: 14px 0 4px; }
-.cad-pack table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
-.cad-pack th, .cad-pack td { border: 1px solid #999; padding: 3px 5px; vertical-align: top; text-align: left; }
+/* Compact, so the first page fits on one sheet as the workbook does. */
+.cad-pack, .cad-pack td, .cad-pack th { font-size: 9pt; line-height: 1.25; }
+.cad-pack h2 { font-size: 13pt; margin: 0 0 6px; }
+.cad-pack h3 { font-size: 10pt; margin: 8px 0 3px; }
+.cad-pack table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+.cad-pack th, .cad-pack td { border: 1px solid #999; padding: 2px 4px !important; vertical-align: top; text-align: left; }
 .cad-pack th { background: #eee; font-weight: bold; }
 .cad-pack td.field-name { width: 34%; font-weight: bold; }
+.cad-pack table.head td.field-name { width: 17%; }
+.cad-pack table.head td { width: 33%; }
 .cad-pack .picture { max-width: 100%; max-height: 700px; }
 .cad-pack tr { page-break-inside: avoid; }
 .cad-pack .keep { page-break-inside: avoid; }
@@ -31,9 +34,11 @@
 </table>
 {% endif %}
 {% endmacro %}
+{# A note holding only blank characters or empty tags prints no heading (found on a real order on the copy). #}
+{% macro note(title, value) %}{% if frappe.utils.strip_html(value or "").strip() %}<h3>{{ title }}</h3><div>{{ value }}</div>{% endif %}{% endmacro %}
 {% macro notes(doc, show_inhouse=False) %}
-{% if doc.customer_notes %}<h3>Customer Notes</h3><div>{{ doc.customer_notes }}</div>{% endif %}
-{% if doc.upgrades_notes %}<h3>Upgrades / Non-standard / Notes</h3><div>{{ doc.upgrades_notes }}</div>{% endif %}
-{% if show_inhouse and doc.inhouse_notes %}<h3>In-house Notes</h3><div>{{ doc.inhouse_notes }}</div>{% endif %}
-{% if doc.extra_information %}<h3>Extra Information</h3><div>{{ doc.extra_information }}</div>{% endif %}
+{{ note("Customer Notes", doc.customer_notes) }}
+{{ note("Upgrades / Non-standard / Notes", doc.upgrades_notes) }}
+{% if show_inhouse %}{{ note("In-house Notes", doc.inhouse_notes) }}{% endif %}
+{{ note("Extra Information", doc.extra_information) }}
 {% endmacro %}

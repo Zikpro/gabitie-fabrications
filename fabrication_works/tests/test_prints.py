@@ -75,6 +75,27 @@ class TestPrints(FrappeTestCase):
 			self.assertIn("Composite board", html, print_format)
 			self.assertIn("Brand X, grey", html, print_format)
 
+	def test_a_blank_note_prints_no_heading(self):
+		"""Found on the copy: a real Quotation's note held only tab characters and printed an empty heading."""
+		html = self.render(self.pack(customer_notes="\t\t\t", upgrades_notes="<p> </p>"), "CAD Pack Staircase")
+		self.assertNotIn("Customer Notes", html)
+		self.assertNotIn("Upgrades / Non-standard / Notes", html)
+
+	def test_a_typical_staircase_prints_on_two_pages_like_the_workbook(self):
+		"""Workbook: one Specification Chart page and one Specification Layout page. Found on the copy: three."""
+		import io
+
+		from pypdf import PdfReader
+
+		pack = self.pack()
+		pack.append("runs", {"handrail_balustrade": "Classic Spindle", "total_height_ftf_mm": 1525, "tread_going_mm": 250, "no_of_treads": 8, "tread_type": "Extended", "handrails": "Left"})
+		pack.save()
+		# As the PDF test below: the test site's stylesheet links cannot be fetched here, so this measures the print's
+		# own styles; the real PDF is counted on the cloud copy too.
+		html = re.sub(r"<link[^>]*>", "", self.render(pack, "CAD Pack Staircase"))
+		pdf = get_pdf(html, {"load-error-handling": "ignore", "load-media-error-handling": "ignore"})
+		self.assertEqual(len(PdfReader(io.BytesIO(pdf)).pages), 2)
+
 	def test_inhouse_notes_stay_off_both_prints(self):
 		for print_format in ("CAD Pack Staircase", "CAD Pack Standard"):
 			html = self.render(self.pack(), print_format)
