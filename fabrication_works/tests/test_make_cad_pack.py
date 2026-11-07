@@ -33,9 +33,9 @@ class TestMakeCADPack(FrappeTestCase):
 			custom_customer_note="<p>Customer</p>",
 			custom_customer_description="<p>In-house</p>",
 			custom_staircase_items=[
-				{"staircase_type": "Run", "staircase_spec_name": "Run 1", "handrail_ddesign": "Classic Spindle", "quantity": "2", "floor_to_floor_height": "2830.50", "total_going_floor_length": "3500", "total_width": "900mm", "tread_rise": "175-200", "tread_going": "250", "treads": "14", "pitch": "37.04"},
+				{"staircase_type": "Run", "staircase_spec_name": "Run 1", "handrail_ddesign": "Classic Spindle", "quantity": "2", "floor_to_floor_height": "2830.50", "total_going_floor_length": "3500", "total_width": "900mm", "tread_rise": "187.5", "tread_going": "250", "treads": "14", "pitch": "37.04"},
 				{"staircase_type": "Run", "staircase_spec_name": "Run 2", "quantity": "1"},
-				{"staircase_type": "Landing", "staircase_spec_name": "Top Landing", "landing_width_mm": "950", "landing_length_mm": "1200", "landing_height_mm": "circa 3040", "landing_support": "4 posts with bracing"},
+				{"staircase_type": "Landing", "staircase_spec_name": "Top Landing", "landing_width_mm": "950", "landing_length_mm": "1200", "landing_height_mm": "3040", "landing_support": "4 posts with bracing"},
 			],
 			**values,
 		)
@@ -72,6 +72,7 @@ class TestMakeCADPack(FrappeTestCase):
 		run = pack.runs[0]
 		self.assertEqual((run.total_height_ftf_mm, run.total_going_mm, run.tread_going_mm, run.no_of_treads, run.staircase_pitch), (2830.5, 3500, 250, 14, 37.04))
 		self.assertEqual((run.handrail_balustrade, run.tread_type), ("Classic Spindle", "Extended"))
+		self.assertEqual((run.bottom_tread_rise_mm, pack.landings[0].height_mm), (187.5, 3040))
 		self.assertEqual(pack.landings[0].width_mm, 950)
 		self.assertEqual(pack.landings[0].landing_posts, "4 posts with bracing")
 
@@ -79,7 +80,12 @@ class TestMakeCADPack(FrappeTestCase):
 		self.assertEqual(make_cad_pack(self.order().name).runs[0].total_width_mm, 900)
 
 	def test_unclear_figures_are_blank_and_their_wording_kept(self):
-		pack = make_cad_pack(self.order().name)
+		# An order saved before dimensions became figures only; the Quotation now refuses such values.
+		order = self.order()
+		run, landing = order.staircase_items[0], order.staircase_items[2]
+		frappe.db.set_value("Staircase Run", run.name, "tread_rise", "175-200")
+		frappe.db.set_value("Staircase Run", landing.name, "landing_height_mm", "circa 3040")
+		pack = make_cad_pack(order.name)
 		self.assertFalse(pack.runs[0].bottom_tread_rise_mm)
 		self.assertFalse(pack.landings[0].height_mm)
 		self.assertIn("175-200", pack.extra_information)

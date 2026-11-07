@@ -23,7 +23,10 @@ before_tests = "fabrication_works.tests.helpers.before_tests"
 
 doc_events = {
 	"Sales Order": {"before_insert": "fabrication_works.events.sales_order.carry_from_quotation"},
-	"Quotation": {"before_insert": "fabrication_works.events.quotation.apply_category_defaults"},
+	"Quotation": {
+		"before_insert": "fabrication_works.events.quotation.apply_category_defaults",
+		"validate": "fabrication_works.dimensions.check_rows",
+	},
 }
 
 doctype_js = {"Quotation": "public/js/quotation.js", "Sales Order": "public/js/sales_order.js"}

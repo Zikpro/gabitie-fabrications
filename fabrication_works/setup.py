@@ -3,6 +3,8 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from fabrication_works.dimensions import add_help
+
 MODULE = "Fabrication Works"
 ITEM_CATEGORY = "Item Category - Enquiry"
 STAIRCASE_ROW = "Staircase Run"
@@ -86,6 +88,7 @@ def reconcile():
 	seed_option_lists()
 	seed_confirmation_settings()
 	add_site_dependent_fields()
+	add_help()
 
 
 def seed_elements():
