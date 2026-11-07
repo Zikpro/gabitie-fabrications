@@ -69,6 +69,8 @@ class DrawingConfirmation(Document):
 
 	def before_cancel(self):
 		self.status = CANCELLED
+		# An approved Change Order records the confirmation it led to; that must not block revising it.
+		self.ignore_linked_doctypes = ("Construction Change Order",)
 
 	def on_cancel(self):
 		update_order(self.sales_order, None, None)

@@ -91,6 +91,28 @@ class TestCADPack(FrappeTestCase):
 		pack = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5, override_dispatch_date=1, dispatch_date="2026-12-23").insert()
 		self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-23"))
 
+	def test_unticking_override_goes_back_to_the_worked_out_date(self):
+		pack = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5).insert()
+		pack.override_dispatch_date = 1
+		pack.dispatch_date = "2026-12-23"
+		pack.save()
+		self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-23"))
+		pack.override_dispatch_date = 0
+		pack.save()
+		self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-18"))
+
+	def test_ticking_override_on_an_old_job_is_not_refused(self):
+		pack = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5).insert()
+		frappe.db.set_value("Holiday List", "Fabrication Test Holidays", "from_date", "2027-01-01")
+		try:
+			pack.reload()
+			pack.override_dispatch_date = 1
+			pack.dispatch_date = "2026-12-23"
+			pack.save()
+			self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-23"))
+		finally:
+			frappe.db.set_value("Holiday List", "Fabrication Test Holidays", "from_date", "2026-05-01")
+
 	def test_negative_days_are_refused_by_name_and_value(self):
 		with self.assertRaises(frappe.ValidationError) as caught:
 			new_pack(order_date="2026-11-02", fabrication_working_days=-1).insert()
@@ -121,3 +143,19 @@ class TestCADPack(FrappeTestCase):
 	def test_no_days_entered_leaves_the_dates_blank(self):
 		pack = new_pack(order_date="2026-11-02").insert()
 		self.assertIsNone(pack.dispatch_date)
+		pack.reload()
+		self.assertEqual(pack.fabrication_working_days, 0)
+		pack.save()
+		self.assertIsNone(pack.dispatch_date)
+		self.assertIsNone(pack.fabrication_completion_date)
+
+	def test_clearing_the_days_clears_the_worked_out_dates(self):
+		pack = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5).insert()
+		self.assertTrue(pack.dispatch_date)
+		pack.fabrication_working_days = 0
+		pack.save()
+		self.assertIsNone(pack.dispatch_date)
+
+	def test_zero_finishing_days_still_works_out_dates(self):
+		pack = new_pack(order_date="2026-11-09", fabrication_working_days=20, finishing_working_days=0).insert()
+		self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-11"))

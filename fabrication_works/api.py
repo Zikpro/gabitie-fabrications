@@ -2,7 +2,7 @@ import re
 
 import frappe
 from frappe import _
-from frappe.utils import flt, strip_html
+from frappe.utils import cint, flt, strip_html
 
 from fabrication_works.setup import ITEM_CATEGORY, SPECIFICATION
 
@@ -65,8 +65,25 @@ def quotation_of(order):
 	return frappe.get_doc("Quotation", name) if name else None
 
 
+def working_days(order, quotation):
+	"""Both figures from one place. An empty number field reads as 0, and 0 finishing days is a real answer."""
+	source = order if cint(order.get("fabrication_working_days")) or not quotation else quotation
+	return {
+		"fabrication_working_days": source.get("fabrication_working_days"),
+		"finishing_working_days": source.get("finishing_working_days"),
+	}
+
+
 def fill_pack(order):
+	"""An order made before this app was installed holds no specification, so its Quotation fills the gaps."""
 	quotation = quotation_of(order)
+
+	def value(order_field, quotation_field=None):
+		found = order.get(order_field)
+		if found in (None, "") and quotation:
+			found = quotation.get(quotation_field or order_field)
+		return found
+
 	pack = frappe.new_doc("CAD Pack")
 	pack.update(
 		{
@@ -79,21 +96,20 @@ def fill_pack(order):
 			"customer_email": order.get("contact_email"),
 			"order_date": order.transaction_date,
 			"product": ", ".join(dict.fromkeys(row.item_name for row in order.items)),
-			"finish": order.get("finish"),
-			"powdercoat_colour": order.get("powdercoat_colour"),
-			"fabrication_working_days": order.get("fabrication_working_days"),
-			"finishing_working_days": order.get("finishing_working_days"),
-			"customer_notes": order.get("custom_customer_note"),
-			"inhouse_notes": order.get("custom_customer_description"),
-			"staircase_picture": order.get("staircase_picture"),
+			"finish": value("finish"),
+			"powdercoat_colour": value("powdercoat_colour"),
+			**working_days(order, quotation),
+			"customer_notes": value("custom_customer_note"),
+			"inhouse_notes": value("custom_customer_description"),
+			"staircase_picture": value("staircase_picture", "custom_image"),
 		}
 	)
 	if frappe.db.exists("DocType", ITEM_CATEGORY):
-		pack.item_category = order.get("custom_item_category")
-	for fieldname in SPECIFICATION:
+		pack.item_category = value("custom_item_category")
+	for fieldname, (_label, source) in SPECIFICATION.items():
 		target = PACK_FIELD.get(fieldname, fieldname)
-		value = order.get(fieldname)
-		pack.set(target, clear_number(value) if target == "total_height_mm" else value)
+		found = value(fieldname, source)
+		pack.set(target, clear_number(found) if target == "total_height_mm" else found)
 	if quotation:
 		if quotation.get("quotation_to") == "Lead":
 			pack.customer_lead_no = quotation.party_name
@@ -106,7 +122,8 @@ def fill_rows(pack, order, quotation):
 	"""Figures that are not plain numbers stay readable in Extra Information instead of being lost."""
 	unclear = []
 	tread_type = quotation.get("custom_tread_design1") if quotation else None
-	for source in order.get("staircase_items") or []:
+	rows = order.get("staircase_items") or (quotation.get("custom_staircase_items") if quotation else None) or []
+	for source in rows:
 		label = source.get("staircase_spec_name") or source.get("staircase_type")
 		if source.get("staircase_type") == "Run":
 			row = pack.append(

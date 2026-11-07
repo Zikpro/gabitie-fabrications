@@ -195,6 +195,27 @@ class TestChangeOrder(FrappeTestCase):
 		self.assertFalse(new.signature)
 		self.assertFalse(frappe.db.get_value("Sales Order", order.name, "drawing_confirmation_status"))
 
+	def test_a_confirmation_from_a_change_order_can_still_be_revised(self):
+		"""Found on the copy: the Change Order's link to its new confirmation blocked Revise."""
+		from fabrication_works.fabrication_works.doctype.drawing_confirmation.drawing_confirmation import revise
+		from fabrication_works.portal import respond
+
+		order, pack, confirmation = self.world(sent_confirmation=True)
+		doc = self.change(order)
+		self.approve(doc)
+		frappe.get_doc("CAD Pack", doc.new_cad_pack).submit()
+		new = frappe.get_doc("Drawing Confirmation", doc.new_drawing_confirmation)
+		frappe.get_doc({"doctype": "File", "file_name": f"{new.name}.pdf", "content": DRAWING, "attached_to_doctype": new.doctype, "attached_to_name": new.name, "is_private": 1}).insert(ignore_permissions=True)
+		new.drawings_pdf = frappe.db.get_value("File", {"attached_to_name": new.name}, "file_url")
+		new.save()
+		with patch(SENDMAIL):
+			new.submit()
+		frappe.set_user(EMAIL)
+		respond(new.name, "changes", notes="Move it")
+		frappe.set_user("Administrator")
+		self.assertEqual(revise(new.name), f"{confirmation.name}-2")
+		self.assertEqual(frappe.db.get_value("CAD Pack", f"{pack.name}-2", "works_order_no"), pack.name)
+
 	def test_a_draft_pack_is_left_for_editing(self):
 		order, pack, _c = self.world(submit_pack=False)
 		doc = self.change(order)

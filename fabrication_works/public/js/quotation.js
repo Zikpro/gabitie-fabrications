@@ -8,7 +8,8 @@ frappe.ui.form.on("Quotation", {
 				"default_finishing_working_days",
 			])
 			.then(({ message }) => {
-				if (!message) return;
+				// An empty number field reads as 0, so no fabrication days means no defaults are set.
+				if (!message || !message.default_fabrication_working_days) return;
 				// Choosing a product proposes its figures; the user can still change them.
 				frm.set_value("fabrication_working_days", message.default_fabrication_working_days);
 				frm.set_value("finishing_working_days", message.default_finishing_working_days);

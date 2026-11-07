@@ -97,6 +97,24 @@ class TestMakeCADPack(FrappeTestCase):
 		self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-18"))
 		self.assertEqual((pack.total_runs, pack.total_landings), (2, 1))
 
+	def test_an_order_made_before_the_app_fills_from_its_quotation(self):
+		order = self.order()
+		frappe.db.delete("Staircase Run", {"parent": order.name, "parenttype": "Sales Order"})
+		for field in ("tread_material", "staircase_design", "total_height_mm", "finish", "powdercoat_colour", "custom_customer_note", "custom_customer_description"):
+			frappe.db.set_value("Sales Order", order.name, field, None)
+		frappe.db.set_value("Sales Order", order.name, {"fabrication_working_days": 0, "finishing_working_days": 0})
+		pack = make_cad_pack(order.name)
+		self.assertEqual((pack.tread_material, pack.design, pack.total_height_mm), ("4.5mm Durbar", "Straight Run", 2830))
+		self.assertEqual((pack.finish, pack.powdercoat_colour), ("Powdercoated", "RAL 7016"))
+		self.assertEqual((pack.fabrication_working_days, pack.finishing_working_days), (25, 5))
+		self.assertEqual((pack.customer_notes, pack.inhouse_notes), ("<p>Customer</p>", "<p>In-house</p>"))
+		self.assertEqual((len(pack.runs), len(pack.landings)), (2, 1))
+
+	def test_order_values_win_over_the_quotation(self):
+		order = self.order()
+		frappe.db.set_value("Sales Order", order.name, "finish", "Galvanised")
+		self.assertEqual(make_cad_pack(order.name).finish, "Galvanised")
+
 	def test_draft_order_is_refused_by_name(self):
 		order = self.order(submit=False)
 		with self.assertRaises(frappe.ValidationError) as caught:

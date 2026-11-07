@@ -53,13 +53,17 @@ class CADPack(Document):
 		self.ignore_linked_doctypes = ("Construction Change Order",)
 
 	def set_dates(self):
-		if not self.order_date or self.fabrication_working_days is None:
-			return
 		fabrication_days = cint(self.fabrication_working_days)
 		finishing_days = cint(self.finishing_working_days)
 		for label, days in ((_("Fabrication Working Days"), fabrication_days), (_("Finishing Working Days"), finishing_days)):
 			if days < 0:
 				frappe.throw(_("{0} cannot be negative. You entered {1}.").format(label, days))
+		# An empty number field is stored as 0, and no job has zero fabrication days, so 0 means not entered.
+		if not self.order_date or not fabrication_days:
+			self.fabrication_completion_date = self.finishing_completion_date = None
+			if not self.override_dispatch_date:
+				self.dispatch_date = None
+			return
 
 		if self.date_inputs_unchanged():
 			return
@@ -106,6 +110,8 @@ class CADPack(Document):
 		if not previous and self.amended_from:
 			previous = frappe.get_doc("CAD Pack", self.amended_from)
 		if not previous:
+			return False
+		if previous.override_dispatch_date and not self.override_dispatch_date:
 			return False
 		return (
 			getdate(previous.order_date) == getdate(self.order_date)

@@ -106,6 +106,16 @@ class TestCarry(FrappeTestCase):
 		quotation = self.quotation(finishing_working_days=0)
 		self.assertEqual(quotation.finishing_working_days, 0)
 
+	def test_category_with_no_defaults_proposes_nothing(self):
+		name = "Fabrication Test No Defaults"
+		if not frappe.db.exists("Item Category - Enquiry", name):
+			frappe.get_doc({"doctype": "Item Category - Enquiry", "name1": name}).insert(ignore_permissions=True)
+		quotation = self.quotation(custom_item_category=name)
+		self.assertFalse(quotation.fabrication_working_days)
+		self.assertFalse(quotation.finishing_working_days)
+		frappe.db.set_value("Item Category - Enquiry", name, "default_fabrication_working_days", 0)
+		self.assertIsNone(frappe.get_doc({"doctype": "Quotation", "custom_item_category": name}).get("fabrication_working_days"))
+
 	def test_order_with_no_quotation_is_untouched(self):
 		order = frappe.get_doc({"doctype": "Sales Order", "company": COMPANY, "customer": "Fabrication Test Customer", "transaction_date": "2026-11-02", "delivery_date": "2027-01-29", "currency": "GBP", "conversion_rate": 1, "plc_conversion_rate": 1, "selling_price_list": frappe.db.get_value("Price List", {"selling": 1}), "price_list_currency": "GBP", "items": [{"item_code": "FAB-TEST-STAIR", "qty": 1, "rate": 100, "delivery_date": "2027-01-29"}]}).insert()
 		self.assertFalse(order.custom_custom_customer_description)
