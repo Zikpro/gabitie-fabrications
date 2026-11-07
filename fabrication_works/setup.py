@@ -44,6 +44,12 @@ def seed_elements():
 			)
 
 
+def field_before_connections(doctype):
+	"""A new tab goes before Connections, which stays last, whatever the site has added."""
+	fieldnames = [field.fieldname for field in frappe.get_meta(doctype).fields if field.fieldname != "specification_tab" and field.fieldname not in SPECIFICATION and field.fieldname not in ("staircase_picture", "staircase_items")]
+	return fieldnames[fieldnames.index("connections_tab") - 1]
+
+
 def add_site_dependent_fields():
 	"""Fields needing a DocType only some sites have. A fixture would fail on the others."""
 	fields = {}
@@ -82,7 +88,7 @@ def add_site_dependent_fields():
 				"fieldname": "specification_tab",
 				"label": "Specification",
 				"fieldtype": "Tab Break",
-				"insert_after": "custom_production_notes",
+				"insert_after": field_before_connections("Sales Order"),
 				"module": MODULE,
 			}
 		]

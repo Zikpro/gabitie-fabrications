@@ -2,3 +2,4 @@
 
 [post_model_sync]
 fabrication_works.patches.adopt_cad_pack
+fabrication_works.patches.reconcile_fields_v2

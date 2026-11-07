@@ -12,3 +12,7 @@ Append-only. A row stays until Kamran closes it. Statuses: OPEN · CLAIMED-DONE 
 | PH2 | 2026-11-05 | Phase 2: Create button, filling, numbering; QF webhook repair | Plan 5 | OPEN |
 | PH3-8 | 2026-11-05 | Phases 3 to 8: prints, Drawing Confirmation, Change Order, integration, testing, go-live | Plan 5 | OPEN |
 | ERR-1 | 2026-11-07 | Pre-existing live errors to review later (WhatsApp KeyError 801, failed outgoing mail, Raven push, duplicate contacts, 9:15 follow-up script) | Kamran: "later on" | OPEN |
+| PH1 | 2026-11-05 | Phase 1 foundations, apart from DIM-1 | Plan 5 | CLAIMED-DONE docs/QA_2026-11-07.md 2026-11-07 |
+| FILES-1 | 2026-11-07 | Restore the copy with its public and private files, needed for pictures and prints | QA report | OPEN |
+| WALK-1 | 2026-11-07 | Walk as single-role Office, Sales, CAD once front-end permissions are set | testing.md 4a | OPEN |
+| CAT-1 | 2026-11-07 | Default working days per Item Category (N1 in Project Notes), then walk the pre-fill | Project Notes | OPEN |

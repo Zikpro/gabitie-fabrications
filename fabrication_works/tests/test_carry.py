@@ -81,6 +81,12 @@ class TestCarry(FrappeTestCase):
 		self.assertEqual([(r.staircase_type, r.total_width or r.landing_width_mm) for r in order.staircase_items], [("Run", "900"), ("Landing", "950")])
 		self.assertNotEqual(order.staircase_items[0].name, quotation.custom_staircase_items[0].name)
 
+	def test_specification_tab_sits_before_connections(self):
+		frappe.clear_cache(doctype="Sales Order")
+		order = [field.fieldname for field in frappe.get_meta("Sales Order").fields]
+		self.assertLess(order.index("specification_tab"), order.index("connections_tab"))
+		self.assertLess(order.index("staircase_items"), order.index("connections_tab"))
+
 	def test_value_already_on_the_order_is_kept(self):
 		quotation = self.quotation(finish="Galvanised")
 		quotation.submit()
