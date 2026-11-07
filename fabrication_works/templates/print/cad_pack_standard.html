@@ -3,12 +3,12 @@
 <div class="cad-pack">
 	<h2>CAD Pack</h2>
 	<table>
-		<tr><td class="label">Works Order No.</td><td>{{ doc.works_order_no|e }}</td><td class="label">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
-		<tr><td class="label">Sales Order</td><td>{{ (doc.sales_order or "")|e }}</td><td class="label">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
-		<tr><td class="label">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="label">Company Name</td><td>{{ (doc.customer_company_name or "")|e }}</td></tr>
-		<tr><td class="label">Customer Location</td><td>{{ (doc.customer_location or "")|e }}</td><td class="label">Order Route</td><td>{{ (doc.order_route or "")|e }}</td></tr>
-		<tr><td class="label">Customer Tel</td><td>{{ (doc.customer_tel or "")|e }}</td><td class="label">Customer Email</td><td>{{ (doc.customer_email or "")|e }}</td></tr>
-		<tr><td class="label">Item Category</td><td>{{ (doc.item_category or "")|e }}</td><td class="label">Drawing Requirement</td><td>{{ (doc.drawing_requirement or "")|e }}</td></tr>
+		<tr><td class="field-name">Works Order No.</td><td>{{ doc.works_order_no|e }}</td><td class="field-name">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
+		<tr><td class="field-name">Sales Order</td><td>{{ (doc.sales_order or "")|e }}</td><td class="field-name">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
+		<tr><td class="field-name">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Company Name</td><td>{{ (doc.customer_company_name or "")|e }}</td></tr>
+		<tr><td class="field-name">Customer Location</td><td>{{ (doc.customer_location or "")|e }}</td><td class="field-name">Order Route</td><td>{{ (doc.order_route or "")|e }}</td></tr>
+		<tr><td class="field-name">Customer Tel</td><td>{{ (doc.customer_tel or "")|e }}</td><td class="field-name">Customer Email</td><td>{{ (doc.customer_email or "")|e }}</td></tr>
+		<tr><td class="field-name">Item Category</td><td>{{ (doc.item_category or "")|e }}</td><td class="field-name">Drawing Requirement</td><td>{{ (doc.drawing_requirement or "")|e }}</td></tr>
 	</table>
 
 	<h3>Items</h3>
@@ -27,10 +27,10 @@
 
 	<h3>Key Dates</h3>
 	<table>
-		<tr><td class="label">Order Date</td><td>{{ frappe.utils.formatdate(doc.order_date) if doc.order_date else "" }}</td></tr>
-		<tr><td class="label">Expected Fabrication Completion</td><td>{{ frappe.utils.formatdate(doc.fabrication_completion_date) if doc.fabrication_completion_date else "" }}</td></tr>
-		<tr><td class="label">Expected Finishing Completion</td><td>{{ frappe.utils.formatdate(doc.finishing_completion_date) if doc.finishing_completion_date else "" }}</td></tr>
-		<tr><td class="label">Dispatch Date</td><td>{{ frappe.utils.formatdate(doc.dispatch_date) if doc.dispatch_date else "" }}</td></tr>
+		<tr><td class="field-name">Order Date</td><td>{{ frappe.utils.formatdate(doc.order_date) if doc.order_date else "" }}</td></tr>
+		<tr><td class="field-name">Expected Fabrication Completion</td><td>{{ frappe.utils.formatdate(doc.fabrication_completion_date) if doc.fabrication_completion_date else "" }}</td></tr>
+		<tr><td class="field-name">Expected Finishing Completion</td><td>{{ frappe.utils.formatdate(doc.finishing_completion_date) if doc.finishing_completion_date else "" }}</td></tr>
+		<tr><td class="field-name">Dispatch Date</td><td>{{ frappe.utils.formatdate(doc.dispatch_date) if doc.dispatch_date else "" }}</td></tr>
 	</table>
 
 	{{ m.special_requirements(doc) }}

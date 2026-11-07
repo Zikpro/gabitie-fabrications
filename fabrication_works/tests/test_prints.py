@@ -1,5 +1,6 @@
 """Oracle: the workbook's Specification Chart and Specification Layout sheets, and Requirements section 4."""
 
+import glob
 import re
 
 import frappe
@@ -107,6 +108,15 @@ class TestPrints(FrappeTestCase):
 	def test_user_text_is_escaped(self):
 		pack = self.pack(design="<script>alert(1)</script>")
 		self.assertNotIn("<script>alert(1)</script>", self.render(pack, "CAD Pack Staircase"))
+
+	def test_no_class_clashes_with_the_sites_print_styles(self):
+		"""On the real site, Bootstrap's .label drew every field name as a floating box. Oracle: a PDF from the copy."""
+		clashing = {"label", "badge", "btn", "alert", "row", "col", "container", "table", "page-break"}
+		for pattern in ("templates/print/*.html", "fabrication_works/print_format/*/*.html"):
+			for path in glob.glob(frappe.get_app_path("fabrication_works", pattern)):
+				with open(path) as handle:
+					for classes in re.findall(r'class="([^"{]*)"', handle.read()):
+						self.assertEqual(set(classes.split()) & clashing, set(), path)
 
 	def test_print_produces_a_pdf(self):
 		html = self.render(self.pack())

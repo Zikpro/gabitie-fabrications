@@ -3,22 +3,22 @@
 <div class="cad-pack">
 	<h2>Specification Chart</h2>
 	<table>
-		<tr><td class="label">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="label">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
-		<tr><td class="label">Order Number</td><td>{{ doc.works_order_no|e }}</td><td class="label">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
-		<tr><td class="label">Total Height</td><td>{% if doc.total_height_mm %}{{ m.num(doc.total_height_mm) }} mm{% endif %}</td><td class="label">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
-		<tr><td class="label">Finish</td><td colspan="3">{{ (doc.finish or "")|e }}{% if doc.powdercoat_colour %}, {{ doc.powdercoat_colour|e }}{% endif %}</td></tr>
+		<tr><td class="field-name">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
+		<tr><td class="field-name">Order Number</td><td>{{ doc.works_order_no|e }}</td><td class="field-name">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
+		<tr><td class="field-name">Total Height</td><td>{% if doc.total_height_mm %}{{ m.num(doc.total_height_mm) }} mm{% endif %}</td><td class="field-name">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
+		<tr><td class="field-name">Finish</td><td colspan="3">{{ (doc.finish or "")|e }}{% if doc.powdercoat_colour %}, {{ doc.powdercoat_colour|e }}{% endif %}</td></tr>
 	</table>
 
 	<h3>Specification</h3>
 	<table>
-		<tr><td class="label">Tread Material</td><td>{{ (doc.tread_material or "")|e }}</td></tr>
-		<tr><td class="label">Stringer Type</td><td>{{ (doc.stringer_type or "")|e }}</td></tr>
-		<tr><td class="label">Stringer Style</td><td>{{ (doc.stringer_style or "")|e }}</td></tr>
-		<tr><td class="label">Staircase Mount</td><td>{{ (doc.staircase_mount or "")|e }}</td></tr>
-		<tr><td class="label">Top Connection</td><td>{{ (doc.top_connection or "")|e }}</td></tr>
-		<tr><td class="label">Bottom Connection</td><td>{{ (doc.bottom_connection or "")|e }}</td></tr>
-		<tr><td class="label">Balustrade Type</td><td>{{ (doc.balustrade_type or "")|e }}</td></tr>
-		<tr><td class="label">Requires Less Than 100 mm Gap</td><td>{{ m.yesno(doc.requires_less_than_100mm_gap) }}</td></tr>
+		<tr><td class="field-name">Tread Material</td><td>{{ (doc.tread_material or "")|e }}</td></tr>
+		<tr><td class="field-name">Stringer Type</td><td>{{ (doc.stringer_type or "")|e }}</td></tr>
+		<tr><td class="field-name">Stringer Style</td><td>{{ (doc.stringer_style or "")|e }}</td></tr>
+		<tr><td class="field-name">Staircase Mount</td><td>{{ (doc.staircase_mount or "")|e }}</td></tr>
+		<tr><td class="field-name">Top Connection</td><td>{{ (doc.top_connection or "")|e }}</td></tr>
+		<tr><td class="field-name">Bottom Connection</td><td>{{ (doc.bottom_connection or "")|e }}</td></tr>
+		<tr><td class="field-name">Balustrade Type</td><td>{{ (doc.balustrade_type or "")|e }}</td></tr>
+		<tr><td class="field-name">Requires Less Than 100 mm Gap</td><td>{{ m.yesno(doc.requires_less_than_100mm_gap) }}</td></tr>
 	</table>
 
 	{% for group in doc.runs|batch(4) %}
@@ -26,18 +26,18 @@
 	<h3>Runs</h3>
 	<table>
 		<tr><th>Item</th>{% for row in group %}<th>Run {{ row.idx }}</th>{% endfor %}</tr>
-		<tr><td class="label">Handrail / Balustrade</td>{% for row in group %}<td>{{ (row.handrail_balustrade or "")|e }}</td>{% endfor %}</tr>
-		<tr><td class="label">Total Height FTF (mm)</td>{% for row in group %}<td>{{ m.num(row.total_height_ftf_mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Total Going (mm)</td>{% for row in group %}<td>{{ m.num(row.total_going_mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Total Width, overall (mm)</td>{% for row in group %}<td>{{ m.num(row.total_width_mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Bottom Tread Rise (mm)</td>{% for row in group %}<td>{{ m.num(row.bottom_tread_rise_mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Tread Going (mm)</td>{% for row in group %}<td>{{ m.num(row.tread_going_mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">No. of Treads</td>{% for row in group %}<td>{{ m.num(row.no_of_treads) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Tread Type</td>{% for row in group %}<td>{{ (row.tread_type or "")|e }}</td>{% endfor %}</tr>
-		<tr><td class="label">Handrails</td>{% for row in group %}<td>{{ (row.handrails or "")|e }}</td>{% endfor %}</tr>
-		<tr><td class="label">Bottom Design</td>{% for row in group %}<td>{{ (row.bottom_design or "")|e }}</td>{% endfor %}</tr>
-		<tr><td class="label">300 mm Handrail Extension</td>{% for row in group %}<td>{{ m.yesno(row.handrail_extension_300mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Staircase Pitch (degrees)</td>{% for row in group %}<td>{{ m.num(row.staircase_pitch) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Handrail / Balustrade</td>{% for row in group %}<td>{{ (row.handrail_balustrade or "")|e }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Total Height FTF (mm)</td>{% for row in group %}<td>{{ m.num(row.total_height_ftf_mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Total Going (mm)</td>{% for row in group %}<td>{{ m.num(row.total_going_mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Total Width, overall (mm)</td>{% for row in group %}<td>{{ m.num(row.total_width_mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Bottom Tread Rise (mm)</td>{% for row in group %}<td>{{ m.num(row.bottom_tread_rise_mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Tread Going (mm)</td>{% for row in group %}<td>{{ m.num(row.tread_going_mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">No. of Treads</td>{% for row in group %}<td>{{ m.num(row.no_of_treads) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Tread Type</td>{% for row in group %}<td>{{ (row.tread_type or "")|e }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Handrails</td>{% for row in group %}<td>{{ (row.handrails or "")|e }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Bottom Design</td>{% for row in group %}<td>{{ (row.bottom_design or "")|e }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">300 mm Handrail Extension</td>{% for row in group %}<td>{{ m.yesno(row.handrail_extension_300mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Staircase Pitch (degrees)</td>{% for row in group %}<td>{{ m.num(row.staircase_pitch) }}</td>{% endfor %}</tr>
 	</table>
 	</div>
 	{% endfor %}
@@ -47,15 +47,15 @@
 	<h3>Landings</h3>
 	<table>
 		<tr><th>Item</th>{% for row in group %}<th>Landing {{ row.idx }}</th>{% endfor %}</tr>
-		<tr><td class="label">Position (after run)</td>{% for row in group %}<td>{{ m.num(row.after_run) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Landing Stringer Design</td>{% for row in group %}<td>{{ (row.landing_stringer_design or "")|e }}</td>{% endfor %}</tr>
-		<tr><td class="label">Landing Height (mm)</td>{% for row in group %}<td>{{ m.num(row.height_mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Landing Width (mm)</td>{% for row in group %}<td>{{ m.num(row.width_mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Landing Length (mm)</td>{% for row in group %}<td>{{ m.num(row.length_mm) }}</td>{% endfor %}</tr>
-		<tr><td class="label">Alignment to Landing</td>{% for row in group %}<td>{{ (row.alignment_to_landing or "")|e }}</td>{% endfor %}</tr>
-		<tr><td class="label">Handrail Exit</td>{% for row in group %}<td>{{ (row.handrail_exit or "")|e }}</td>{% endfor %}</tr>
-		<tr><td class="label">Landing Posts</td>{% for row in group %}<td>{{ (row.landing_posts or "")|e }}</td>{% endfor %}</tr>
-		<tr><td class="label">Post Bracing (over 2 m)</td>{% for row in group %}<td>{{ m.yesno(row.post_bracing) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Position (after run)</td>{% for row in group %}<td>{{ m.num(row.after_run) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Landing Stringer Design</td>{% for row in group %}<td>{{ (row.landing_stringer_design or "")|e }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Landing Height (mm)</td>{% for row in group %}<td>{{ m.num(row.height_mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Landing Width (mm)</td>{% for row in group %}<td>{{ m.num(row.width_mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Landing Length (mm)</td>{% for row in group %}<td>{{ m.num(row.length_mm) }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Alignment to Landing</td>{% for row in group %}<td>{{ (row.alignment_to_landing or "")|e }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Handrail Exit</td>{% for row in group %}<td>{{ (row.handrail_exit or "")|e }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Landing Posts</td>{% for row in group %}<td>{{ (row.landing_posts or "")|e }}</td>{% endfor %}</tr>
+		<tr><td class="field-name">Post Bracing (over 2 m)</td>{% for row in group %}<td>{{ m.yesno(row.post_bracing) }}</td>{% endfor %}</tr>
 	</table>
 	</div>
 	{% endfor %}
@@ -66,9 +66,9 @@
 	<div class="page">
 		<h2>Specification Layout</h2>
 		<table>
-			<tr><td class="label">Customer</td><td>{{ (doc.customer_name or "")|e }}</td><td class="label">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
-			<tr><td class="label">Order No</td><td>{{ doc.works_order_no|e }}</td><td class="label">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
-			<tr><td class="label">Specifications</td><td>{{ (doc.design or "")|e }}{% if doc.total_height_mm %}, {{ m.num(doc.total_height_mm) }} mm{% endif %}</td><td class="label">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
+			<tr><td class="field-name">Customer</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
+			<tr><td class="field-name">Order No</td><td>{{ doc.works_order_no|e }}</td><td class="field-name">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
+			<tr><td class="field-name">Specifications</td><td>{{ (doc.design or "")|e }}{% if doc.total_height_mm %}, {{ m.num(doc.total_height_mm) }} mm{% endif %}</td><td class="field-name">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
 		</table>
 		{% if doc.staircase_picture %}<p><img class="picture" src="{{ doc.staircase_picture|e }}"></p>{% endif %}
 		{% if doc.layout_attachment %}
