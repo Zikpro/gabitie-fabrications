@@ -81,6 +81,14 @@ class TestPrints(FrappeTestCase):
 			self.assertNotIn("IN-HOUSE ONLY", html, print_format)
 			self.assertIn("Customer wording", html, print_format)
 
+	def test_inhouse_notes_print_when_the_setting_is_ticked(self):
+		frappe.db.set_single_value("Drawing Confirmation Settings", "show_inhouse_notes_on_prints", 1)
+		try:
+			for print_format in ("CAD Pack Staircase", "CAD Pack Standard"):
+				self.assertIn("IN-HOUSE ONLY", self.render(self.pack(), print_format), print_format)
+		finally:
+			frappe.db.set_single_value("Drawing Confirmation Settings", "show_inhouse_notes_on_prints", 0)
+
 	def test_standard_print_has_key_dates_and_finish(self):
 		html = self.render(self.pack(category="Other Product"), "CAD Pack Standard")
 		self.assertIn(frappe.utils.formatdate("2026-12-18"), html)

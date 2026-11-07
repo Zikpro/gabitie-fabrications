@@ -11,7 +11,9 @@
   "email_subject",
   "email_message",
   "change_order_section",
-  "change_order_item"
+  "change_order_item",
+  "cad_pack_print_section",
+  "show_inhouse_notes_on_prints"
  ],
  "fields": [
   {
@@ -61,12 +63,24 @@
    "fieldtype": "Link",
    "label": "Change of Order Item",
    "options": "Item"
+  },
+  {
+   "fieldname": "cad_pack_print_section",
+   "fieldtype": "Section Break",
+   "label": "CAD Pack Prints"
+  },
+  {
+   "default": "0",
+   "description": "Off: In-house Notes stay off both CAD Pack prints, as the CAD Pack may go to the customer. Tick to print them, for example for the workshop.",
+   "fieldname": "show_inhouse_notes_on_prints",
+   "fieldtype": "Check",
+   "label": "Show In-house Notes on CAD Pack Prints"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-07 16:00:00.000000",
+ "modified": "2026-11-07 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "Drawing Confirmation Settings",

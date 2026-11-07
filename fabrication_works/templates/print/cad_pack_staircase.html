@@ -61,7 +61,7 @@
 	{% endfor %}
 
 	{{ m.special_requirements(doc) }}
-	{{ m.notes(doc) }}
+	{{ m.notes(doc, frappe.db.get_single_value("Drawing Confirmation Settings", "show_inhouse_notes_on_prints")) }}
 
 	<div class="page">
 		<h2>Specification Layout</h2>

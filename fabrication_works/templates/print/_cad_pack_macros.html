@@ -31,8 +31,9 @@
 </table>
 {% endif %}
 {% endmacro %}
-{% macro notes(doc) %}
+{% macro notes(doc, show_inhouse=False) %}
 {% if doc.customer_notes %}<h3>Customer Notes</h3><div>{{ doc.customer_notes }}</div>{% endif %}
 {% if doc.upgrades_notes %}<h3>Upgrades / Non-standard / Notes</h3><div>{{ doc.upgrades_notes }}</div>{% endif %}
+{% if show_inhouse and doc.inhouse_notes %}<h3>In-house Notes</h3><div>{{ doc.inhouse_notes }}</div>{% endif %}
 {% if doc.extra_information %}<h3>Extra Information</h3><div>{{ doc.extra_information }}</div>{% endif %}
 {% endmacro %}
