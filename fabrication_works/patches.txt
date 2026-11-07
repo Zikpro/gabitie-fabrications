@@ -5,3 +5,4 @@ fabrication_works.patches.adopt_cad_pack
 fabrication_works.patches.reconcile_fields_v2
 fabrication_works.patches.reconcile_fields_v3
 fabrication_works.patches.portal_menu_and_email_help
+fabrication_works.patches.keep_worked_out_dispatch_date

@@ -60,12 +60,15 @@ class CADPack(Document):
 				frappe.throw(_("{0} cannot be negative. You entered {1}.").format(label, days))
 		# An empty number field is stored as 0, and no job has zero fabrication days, so 0 means not entered.
 		if not self.order_date or not fabrication_days:
-			self.fabrication_completion_date = self.finishing_completion_date = None
+			self.fabrication_completion_date = self.finishing_completion_date = self.worked_out_dispatch_date = None
 			if not self.override_dispatch_date:
 				self.dispatch_date = None
 			return
 
 		if self.date_inputs_unchanged():
+			# An old job's Order Date can be before the current Holiday List, so unticking uses the kept date.
+			if not self.override_dispatch_date and self.worked_out_dispatch_date:
+				self.dispatch_date = self.worked_out_dispatch_date
 			return
 
 		holidays, first_covered, last_covered = self.holiday_dates()
@@ -87,6 +90,7 @@ class CADPack(Document):
 			)
 		self.fabrication_completion_date = fabrication
 		self.finishing_completion_date = finishing
+		self.worked_out_dispatch_date = dispatch
 		if not self.override_dispatch_date:
 			self.dispatch_date = dispatch
 
@@ -111,7 +115,8 @@ class CADPack(Document):
 			previous = frappe.get_doc("CAD Pack", self.amended_from)
 		if not previous:
 			return False
-		if previous.override_dispatch_date and not self.override_dispatch_date:
+		# Packs saved before the worked-out date was kept have none, so unticking works it out again.
+		if previous.override_dispatch_date and not self.override_dispatch_date and not self.worked_out_dispatch_date:
 			return False
 		return (
 			getdate(previous.order_date) == getdate(self.order_date)

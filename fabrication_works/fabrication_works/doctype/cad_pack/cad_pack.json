@@ -38,6 +38,7 @@
   "finishing_completion_date",
   "dispatch_date",
   "override_dispatch_date",
+  "worked_out_dispatch_date",
   "summary_tab",
   "product",
   "design",
@@ -282,6 +283,14 @@
    "label": "Override Dispatch Date"
   },
   {
+   "depends_on": "eval:doc.override_dispatch_date",
+   "description": "The date worked out from the working days. Untick Override Dispatch Date to use it again.",
+   "fieldname": "worked_out_dispatch_date",
+   "fieldtype": "Date",
+   "label": "Worked-out Dispatch Date",
+   "read_only": 1
+  },
+  {
    "fieldname": "summary_tab",
    "fieldtype": "Tab Break",
    "label": "Order Summary"
@@ -520,7 +529,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-07 13:00:00.000000",
+ "modified": "2026-11-07 16:13:38.400889",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "CAD Pack",

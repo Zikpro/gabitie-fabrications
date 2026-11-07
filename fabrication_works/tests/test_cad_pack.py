@@ -113,6 +113,35 @@ class TestCADPack(FrappeTestCase):
 		finally:
 			frappe.db.set_value("Holiday List", "Fabrication Test Holidays", "from_date", "2026-05-01")
 
+	def test_unticking_override_on_an_old_job_goes_back_without_the_holiday_list(self):
+		# Found on the copy: an order dated before the current default Holiday List could not untick.
+		pack = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5).insert()
+		self.assertEqual(getdate(pack.worked_out_dispatch_date), getdate("2026-12-18"))
+		pack.override_dispatch_date = 1
+		pack.dispatch_date = "2026-12-23"
+		pack.save()
+		self.assertEqual(getdate(pack.worked_out_dispatch_date), getdate("2026-12-18"))
+		frappe.db.set_value("Holiday List", "Fabrication Test Holidays", "from_date", "2027-01-01")
+		try:
+			pack.reload()
+			pack.override_dispatch_date = 0
+			pack.save()
+			self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-18"))
+		finally:
+			frappe.db.set_value("Holiday List", "Fabrication Test Holidays", "from_date", "2026-05-01")
+
+	def test_backfill_keeps_only_worked_out_dates_and_is_safe_twice(self):
+		from fabrication_works.patches import keep_worked_out_dispatch_date
+
+		plain = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5).insert()
+		overridden = new_pack(order_date="2026-11-02", fabrication_working_days=25, finishing_working_days=5, override_dispatch_date=1, dispatch_date="2026-12-23").insert()
+		for name in (plain.name, overridden.name):
+			frappe.db.set_value("CAD Pack", name, "worked_out_dispatch_date", None)
+		keep_worked_out_dispatch_date.execute()
+		keep_worked_out_dispatch_date.execute()
+		self.assertEqual(getdate(frappe.db.get_value("CAD Pack", plain.name, "worked_out_dispatch_date")), getdate("2026-12-18"))
+		self.assertIsNone(frappe.db.get_value("CAD Pack", overridden.name, "worked_out_dispatch_date"))
+
 	def test_negative_days_are_refused_by_name_and_value(self):
 		with self.assertRaises(frappe.ValidationError) as caught:
 			new_pack(order_date="2026-11-02", fabrication_working_days=-1).insert()
