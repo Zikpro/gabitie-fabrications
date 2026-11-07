@@ -2,6 +2,8 @@
 
 Append-only. A row stays until Kamran closes it. Statuses: OPEN · CLAIMED-DONE <evidence> <date> · CLOSED by Kamran <date> "<words>".
 
+MIGRATED 2026-11-07 — source register is memory project_gabitie.md (and its Kamran/Jodie lists); every open item there has a row below since the repo started 7 Nov.
+
 | ID | Raised | Task | Oracle | Status |
 |---|---|---|---|---|
 | P5 | 2026-11-05 | Field list agreed with Jodie; then kept stable | Requirements v1.3 | OPEN: built `Field List v1.0`, Kamran to send |
@@ -46,3 +48,7 @@ Append-only. A row stays until Kamran closes it. Statuses: OPEN · CLAIMED-DONE 
 | LIFE-1b | 2026-11-07 | Stage 5 re-run after Kamran's update: real order SO-1102145-1 (Morningside Motors, 7 lines) pack WO-80020685 saves, location one line, phone from address, dates by hand, standard print + PDF, DC refused (production drawings only) with reason, cancel/amend -1, time-only CCO-00005 to the TEST customer approved, nothing queued to the real customer; draft pack delete refused for Office, done by System Manager; signed DC-00002-4 cancel refused; cancelling SO-1102199 with its documents refused (signed confirmation). 20/22, both misses explained | life5 | CLAIMED-DONE 2026-11-07 |
 | CCO-FIG-1 | 2026-11-07 | New Change Order showed Original Price 0.00 until saved; totals did not follow typing | LIFE-1b | CLAIMED-DONE `8734e99` gate 233 2026-11-07; not yet on the copy |
 | WALK-4 | 2026-11-07 | `8734e99` on the copy: new Change Order on SO-1102145-1 shows £466.04 and 10 + 2 = 12 days before saving; typing +75, 4 days, -30 moves the totals at once (541.04, 16, 436.04); nothing saved | life6 8/8 | CLAIMED-DONE 2026-11-07 (closes the copy check owed on CCO-FIG-1) |
+| SWEEP-1 | 2026-11-07 | Portfolio inbox: 19 broadcasts swept into BROADCASTS_SWEPT.md; portfolio_check S2 x4 (portal respond/download) withdrawn: each calls get_confirmation/get_change_order first, which refuses anyone but the addressee, with negative tests for another customer and a guest | inbox.sh | CLAIMED-DONE 44b2f37 e2221b4 bb4ad2f 2026-11-07 |
+| A11Y-1 | 2026-11-07 | axe critical/serious on every portal page come from the site shell: navbar logo with no alt text (and no file on the copy), "Powered by" footer and muted text contrast. Site config in Website Settings (brand image alt, footer) | axe 4.10.2 walk a11y.py | OPEN: Kamran / Gabitie, at go-live |
+| NAV-1 | 2026-11-07 | The app has no Workspace: staff reach CAD Packs, Confirmations and Change Orders through Create buttons and search. Proposal: a Fabrication Works workspace with the three lists, the six option lists and Settings | B190 sweep | OPEN: proposal for Kamran |
+| RACE-1 | 2026-11-07 | Two simultaneous customer approvals: proven on the copy that one takes effect (CCO-00007, one line); the second's message fixed | race.py | CLAIMED-DONE e2221b4 gate 237 2026-11-07; not yet on the copy |
