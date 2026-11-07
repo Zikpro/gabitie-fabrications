@@ -9,6 +9,8 @@ required_apps = ["erpnext"]
 website_route_rules = [
 	{"from_route": "/drawing-confirmation/<name>", "to_route": "drawing_confirmation"},
 	{"from_route": "/change-order/<name>", "to_route": "change_order"},
+	# Page files use underscores, so the hyphenated address needs its own rule.
+	{"from_route": "/drawing-confirmations", "to_route": "drawing_confirmations"},
 ]
 
 after_install = "fabrication_works.setup.after_install"

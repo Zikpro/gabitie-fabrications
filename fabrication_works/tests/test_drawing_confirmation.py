@@ -250,6 +250,37 @@ class TestDrawingConfirmation(FrappeTestCase):
 		self.assertIn("floor to floor height", html)
 		self.assertIn("dc-approve", html)
 
+	def list_page(self):
+		"""The address the refusal page and sign-in redirect send people to. It returned 404 on the copy."""
+		path = "drawing-confirmations"
+		set_request(method="GET", path=f"/{path}")
+		self.addCleanup(lambda: delattr(frappe.local, "request") if hasattr(frappe.local, "request") else None)
+		frappe.local.form_dict = frappe._dict()
+		frappe.clear_cache()
+		return get_response(path)
+
+	def test_list_page_shows_the_customer_their_own(self):
+		doc = self.sent()
+		frappe.set_user(EMAIL)
+		response = self.list_page()
+		self.assertEqual(response.status_code, 200)
+		self.assertIn(f"/drawing-confirmation/{doc.name}", response.get_data(as_text=True))
+
+	def test_list_page_is_empty_for_someone_else_and_says_so(self):
+		doc = self.sent()
+		self.stranger()
+		frappe.set_user(STRANGER)
+		html = self.list_page().get_data(as_text=True)
+		self.assertNotIn(doc.name, html)
+		self.assertIn("no drawing confirmations yet", html)
+
+	def test_list_page_sends_a_guest_to_sign_in(self):
+		self.sent()
+		frappe.set_user("Guest")
+		response = self.list_page()
+		self.assertEqual(response.status_code, 302)
+		self.assertIn("redirect-to=/drawing-confirmations", response.headers["Location"])
+
 	def test_page_refuses_another_customer_in_a_sentence(self):
 		doc = self.sent()
 		self.stranger()
