@@ -59,7 +59,7 @@ def my_change_orders():
 	return frappe.get_all(
 		"Construction Change Order",
 		filters={"customer_email": email, "docstatus": 1},
-		fields=["name", "works_order_no", "sales_order", "status", "change_form_date"],
+		fields=["name", "works_order_no", "sales_order", "status", "change_form_date", "price_change", "currency"],
 		order_by="creation desc",
 	)
 

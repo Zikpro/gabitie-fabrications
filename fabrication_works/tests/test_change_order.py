@@ -338,6 +338,19 @@ class TestChangeOrder(FrappeTestCase):
 			self.assertIn(text, html)
 
 	# responses
+	def test_customer_list_tells_two_changes_on_one_order_apart(self):
+		"""Found on the copy: two change orders on one order showed as identical rows."""
+		order, _pack, _confirmation = self.world()
+		first, second = self.change(order, price=250), self.change(order, price=-40)
+		frappe.set_user(EMAIL)
+		set_request(method="GET", path="/drawing-confirmations")
+		self.addCleanup(lambda: delattr(frappe.local, "request") if hasattr(frappe.local, "request") else None)
+		frappe.local.form_dict = frappe._dict()
+		frappe.clear_cache()
+		html = get_response("drawing-confirmations").get_data(as_text=True)
+		for text in (first.name, second.name, "250.00", "-40.00", "Change (before VAT)"):
+			self.assertIn(text, html)
+
 	def test_approve_needs_a_name_and_signature(self):
 		order, _pack, _c = self.world()
 		doc = self.change(order)

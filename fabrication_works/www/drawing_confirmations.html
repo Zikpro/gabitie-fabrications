@@ -4,10 +4,11 @@
 <h1>Drawing confirmations</h1>
 {% if confirmations %}
 <table class="table">
-	<tr><th>Order</th><th>Sales Order</th><th>Date</th><th>Status</th></tr>
+	<tr><th>Confirmation</th><th>Order</th><th>Sales Order</th><th>Date</th><th>Status</th></tr>
 	{% for row in confirmations %}
 	<tr>
-		<td><a href="/drawing-confirmation/{{ row.name|e }}">{{ row.works_order_no|e }}</a></td>
+		<td><a href="/drawing-confirmation/{{ row.name|e }}">{{ row.name|e }}</a></td>
+		<td>{{ row.works_order_no|e }}</td>
 		<td>{{ row.sales_order|e }}</td>
 		<td>{{ frappe.utils.formatdate(row.confirmation_date) if row.confirmation_date else "" }}</td>
 		<td>{{ row.status|e }}</td>
@@ -20,12 +21,14 @@
 {% if change_orders %}
 <h2 class="mt-4">Change orders</h2>
 <table class="table">
-	<tr><th>Order</th><th>Sales Order</th><th>Date</th><th>Status</th></tr>
+	<tr><th>Change Order</th><th>Order</th><th>Sales Order</th><th>Date</th><th>Change (before VAT)</th><th>Status</th></tr>
 	{% for row in change_orders %}
 	<tr>
-		<td><a href="/change-order/{{ row.name|e }}">{{ row.works_order_no|e }}</a></td>
+		<td><a href="/change-order/{{ row.name|e }}">{{ row.name|e }}</a></td>
+		<td>{{ row.works_order_no|e }}</td>
 		<td>{{ row.sales_order|e }}</td>
 		<td>{{ frappe.utils.formatdate(row.change_form_date) if row.change_form_date else "" }}</td>
+		<td>{{ frappe.utils.fmt_money(row.price_change, currency=row.currency) }}</td>
 		<td>{{ row.status|e }}</td>
 	</tr>
 	{% endfor %}
