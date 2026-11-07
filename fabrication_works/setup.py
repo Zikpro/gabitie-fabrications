@@ -45,7 +45,8 @@ DEFAULT_CLOSING = (
 	"<p>If you have limited space, building control may give you sign off for a staircase that does not meet general regulations. If your staircase is a like for like replacement you may not need to conform to current regulations, however, if you do have the space to do so building control may insist.</p>"
 	"<p>Once checked, please sign below to confirm you are happy for manufacturing to commence to these dimensions. Manufacturing will not commence until we have written confirmation from you to go ahead as drawn.</p>"
 )
-DEFAULT_EMAIL = "<p>Your CAD drawings are ready for you to check. Please open the link below, sign in with this email address, and let us know whether to go ahead.</p>"
+SIGN_IN_HELP = "<p>To sign in, choose Login with Email Link and enter this email address. We will email you a link that works once and lasts a few minutes. After signing in, choose Drawing Confirmations from the menu, or open the link below again.</p>"
+DEFAULT_EMAIL = "<p>Your CAD drawings are ready for you to check. Please open the link below and let us know whether to go ahead.</p>" + SIGN_IN_HELP
 
 
 def seed_confirmation_settings():

@@ -15,6 +15,7 @@ def execute():
 	continue_series()
 	backfill_records()
 	reconcile()
+	frappe.get_single("Portal Settings").sync_menu()
 
 
 def remove_old_naming_setters():

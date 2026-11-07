@@ -281,6 +281,25 @@ class TestDrawingConfirmation(FrappeTestCase):
 		self.assertEqual(response.status_code, 302)
 		self.assertIn("redirect-to=/drawing-confirmations", response.headers["Location"])
 
+	def test_account_page_leads_a_signed_in_customer_to_their_confirmations(self):
+		"""An emailed sign-in link always lands on /me. Found testing the link on the copy."""
+		self.sent()
+		frappe.get_single("Portal Settings").sync_menu()
+		frappe.set_user(EMAIL)
+		set_request(method="GET", path="/me")
+		self.addCleanup(lambda: delattr(frappe.local, "request") if hasattr(frappe.local, "request") else None)
+		frappe.local.form_dict = frappe._dict()
+		frappe.clear_cache()
+		self.assertIn("/drawing-confirmations", get_response("me").get_data(as_text=True))
+
+	def test_the_email_says_how_to_sign_in_and_find_it(self):
+		doc = self.draft()
+		with patch(SENDMAIL) as mail:
+			doc.submit()
+		message = mail.call_args.kwargs["message"]
+		self.assertIn("Login with Email Link", message)
+		self.assertIn("Drawing Confirmations", message)
+
 	def test_page_refuses_another_customer_in_a_sentence(self):
 		doc = self.sent()
 		self.stranger()

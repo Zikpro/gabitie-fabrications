@@ -13,6 +13,11 @@ website_route_rules = [
 	{"from_route": "/drawing-confirmations", "to_route": "drawing_confirmations"},
 ]
 
+# An emailed sign-in link always lands on /me, so the customer's documents are in that menu. No role: the page checks.
+standard_portal_menu_items = [
+	{"title": "Drawing Confirmations", "route": "/drawing-confirmations", "reference_doctype": "Drawing Confirmation"}
+]
+
 after_install = "fabrication_works.setup.after_install"
 before_tests = "fabrication_works.tests.helpers.before_tests"
 

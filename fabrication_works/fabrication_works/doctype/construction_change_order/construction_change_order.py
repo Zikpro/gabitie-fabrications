@@ -10,6 +10,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt, get_url, nowdate, strip_html
 
 from fabrication_works.api import existing_live_pack
+from fabrication_works.setup import SIGN_IN_HELP
 from fabrication_works.fabrication_works.doctype.drawing_confirmation.drawing_confirmation import (
 	APPROVED,
 	CANCELLED,
@@ -104,8 +105,9 @@ class ConstructionChangeOrder(Document):
 		frappe.sendmail(
 			recipients=[self.customer_email],
 			subject=_("Change order for {0}").format(self.works_order_no),
-			message="<p>{}</p><p><a href='{}'>{}</a></p>".format(
-				_("A change to your order needs your approval. Please open the link below and sign in with this email address."),
+			message="<p>{}</p>{}<p><a href='{}'>{}</a></p>".format(
+				_("A change to your order needs your approval. Please open the link below."),
+				SIGN_IN_HELP,
 				link,
 				_("View and respond to your change order"),
 			),
