@@ -1,0 +1,117 @@
+"""Oracle: the workbook's Specification Chart and Specification Layout sheets, and Requirements section 4."""
+
+import re
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils.pdf import get_pdf
+
+from fabrication_works.tests.helpers import ensure_world, new_pack
+
+STAIRCASES = "Staircases"
+CHART_LABELS = (
+	"Tread Material", "Stringer Type", "Stringer Style", "Staircase Mount", "Top Connection", "Bottom Connection",
+	"Requires Less Than 100 mm Gap", "Total Height FTF (mm)", "Total Going (mm)", "Total Width, overall (mm)",
+	"Bottom Tread Rise (mm)", "Tread Going (mm)", "No. of Treads", "Bottom Design", "300 mm Handrail Extension",
+	"Staircase Pitch (degrees)", "Landing Stringer Design", "Landing Height (mm)", "Landing Width (mm)",
+	"Landing Length (mm)", "Alignment to Landing", "Handrail Exit", "Landing Posts", "Post Bracing (over 2 m)",
+)
+
+
+class TestPrints(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		ensure_world()
+		for name in (STAIRCASES, "Other Product"):
+			if not frappe.db.exists("Item Category - Enquiry", name):
+				frappe.get_doc({"doctype": "Item Category - Enquiry", "name1": name}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Special Requirement Element", "Finish"):
+			frappe.get_doc({"doctype": "Special Requirement Element", "element_name": "Finish"}).insert()
+
+	def pack(self, category=STAIRCASES, **values):
+		base = {
+			"item_category": category, "design": "Straight Run", "total_height_mm": 2830, "finish": "Powdercoated",
+			"powdercoat_colour": "RAL 7016", "tread_material": "4.5mm Durbar", "stringer_type": "50x100mm",
+			"customer_notes": "<p>Customer wording</p>", "inhouse_notes": "<p>IN-HOUSE ONLY</p>",
+			"upgrades_notes": "<p>Upgrade wording</p>",
+			"order_date": "2026-11-02", "fabrication_working_days": 25, "finishing_working_days": 5,
+		}
+		base.update(values)
+		pack = new_pack(**base)
+		pack.append("runs", {"handrail_balustrade": "Classic Spindle", "total_height_ftf_mm": 2830.5, "tread_going_mm": 250, "bottom_tread_rise_mm": 187.5, "no_of_treads": 14, "tread_type": "Extended", "handrails": "Both", "bottom_design": "None", "handrail_extension_300mm": 1, "staircase_pitch": 37.04})
+		pack.append("landings", {"after_run": 1, "width_mm": 950, "length_mm": 1200, "handrail_exit": "Forward", "landing_posts": "4 posts"})
+		pack.append("special_requirements", {"element": "Finish", "requirement": "Composite board", "product_brand_colour": "Brand X, grey"})
+		return pack.insert()
+
+	def render(self, pack, print_format=None):
+		return frappe.get_print("CAD Pack", pack.name, print_format)
+
+	def test_staircase_print_has_every_chart_label(self):
+		html = self.render(self.pack(), "CAD Pack Staircase")
+		for label in CHART_LABELS:
+			self.assertIn(label, html)
+
+	def test_staircase_print_has_both_pages(self):
+		html = self.render(self.pack(), "CAD Pack Staircase")
+		self.assertIn("Specification Chart", html)
+		self.assertIn("Specification Layout", html)
+
+	def test_wording_not_codes_and_clean_numbers(self):
+		html = self.render(self.pack(), "CAD Pack Staircase")
+		for text in ("Extended", "Both", "Forward", "Classic Spindle", "4.5mm Durbar"):
+			self.assertIn(text, html)
+		self.assertIn(">2830.5<", html)
+		self.assertIn(">187.5<", html)
+		self.assertIn(">250<", html)
+		self.assertIn(">14<", html)
+		self.assertNotIn("250.0", html)
+		self.assertNotIn("2,830", html)
+
+	def test_special_requirements_on_both_prints(self):
+		for print_format in ("CAD Pack Staircase", "CAD Pack Standard"):
+			html = self.render(self.pack(), print_format)
+			self.assertIn("Composite board", html, print_format)
+			self.assertIn("Brand X, grey", html, print_format)
+
+	def test_inhouse_notes_stay_off_both_prints(self):
+		for print_format in ("CAD Pack Staircase", "CAD Pack Standard"):
+			html = self.render(self.pack(), print_format)
+			self.assertNotIn("IN-HOUSE ONLY", html, print_format)
+			self.assertIn("Customer wording", html, print_format)
+
+	def test_standard_print_has_key_dates_and_finish(self):
+		html = self.render(self.pack(category="Other Product"), "CAD Pack Standard")
+		self.assertIn(frappe.utils.formatdate("2026-12-18"), html)
+		self.assertIn("Powdercoated, RAL 7016", html)
+		self.assertNotIn("Specification Chart", html)
+
+	def test_default_print_follows_the_item_category(self):
+		self.assertIn("Specification Chart", self.render(self.pack(category=STAIRCASES)))
+		self.assertNotIn("Specification Chart", self.render(self.pack(category="Other Product")))
+		self.assertEqual(frappe.get_meta("CAD Pack").default_print_format, "CAD Pack")
+
+	def test_pack_with_no_category_or_rows_still_prints(self):
+		pack = new_pack().insert()
+		self.assertIn(pack.works_order_no, self.render(pack))
+
+	def test_more_than_four_runs_stay_on_the_page(self):
+		pack = self.pack()
+		for _ in range(5):
+			pack.append("runs", {"total_width_mm": 900})
+		pack.save()
+		html = self.render(pack, "CAD Pack Staircase")
+		self.assertIn("Run 6", html)
+		self.assertEqual(html.count("<h3>Runs</h3>"), 2)
+
+	def test_user_text_is_escaped(self):
+		pack = self.pack(design="<script>alert(1)</script>")
+		self.assertNotIn("<script>alert(1)</script>", self.render(pack, "CAD Pack Staircase"))
+
+	def test_print_produces_a_pdf(self):
+		html = self.render(self.pack())
+		# A test site's hostname does not resolve for the PDF tool, so assets are not fetched here.
+		# The PDF with its real assets and letter head is checked on the cloud copy.
+		html = re.sub(r"<link[^>]*>", "", html)
+		pdf = get_pdf(html, {"load-error-handling": "ignore", "load-media-error-handling": "ignore"})
+		self.assertTrue(pdf.startswith(b"%PDF"))

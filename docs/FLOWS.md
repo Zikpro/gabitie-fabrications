@@ -9,3 +9,4 @@
 | F5 | Sales | See a refusal stated | Enter negative days, or a date past the Holiday List | Sentence naming the field or list and what to do |
 | F6 | Office | Create a CAD Pack from an order | Submitted Sales Order, Create, CAD Pack, check, save | Header, specification, runs, landings, notes, days filled; unclear figures listed in Extra Information |
 | F7 | Office | Try a second CAD Pack | Create again on the same order | Refused, naming the existing CAD Pack |
+| F8 | CAD/Office | Print a CAD Pack | Open CAD Pack, Print | Staircases category gets Specification Chart and Layout; others get the standard print; wording not codes; in-house notes absent |

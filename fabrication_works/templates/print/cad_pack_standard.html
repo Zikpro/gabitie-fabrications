@@ -1,0 +1,38 @@
+{% import "fabrication_works/templates/print/_cad_pack_macros.html" as m %}
+{{ m.styles() }}
+<div class="cad-pack">
+	<h2>CAD Pack</h2>
+	<table>
+		<tr><td class="label">Works Order No.</td><td>{{ doc.works_order_no|e }}</td><td class="label">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
+		<tr><td class="label">Sales Order</td><td>{{ (doc.sales_order or "")|e }}</td><td class="label">Date</td><td>{{ frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) }}</td></tr>
+		<tr><td class="label">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="label">Company Name</td><td>{{ (doc.customer_company_name or "")|e }}</td></tr>
+		<tr><td class="label">Customer Location</td><td>{{ (doc.customer_location or "")|e }}</td><td class="label">Order Route</td><td>{{ (doc.order_route or "")|e }}</td></tr>
+		<tr><td class="label">Customer Tel</td><td>{{ (doc.customer_tel or "")|e }}</td><td class="label">Customer Email</td><td>{{ (doc.customer_email or "")|e }}</td></tr>
+		<tr><td class="label">Item Category</td><td>{{ (doc.item_category or "")|e }}</td><td class="label">Drawing Requirement</td><td>{{ (doc.drawing_requirement or "")|e }}</td></tr>
+	</table>
+
+	<h3>Items</h3>
+	{% set items = frappe.get_all("Sales Order Item", filters={"parent": doc.sales_order}, fields=["item_name", "qty", "uom"], order_by="idx asc") if doc.sales_order else [] %}
+	<table>
+		<tr><th>Item</th><th style="width: 12%">Qty</th><th style="width: 12%">Unit</th></tr>
+		{% for row in items %}
+		<tr><td>{{ (row.item_name or "")|e }}</td><td>{{ m.num(row.qty) }}</td><td>{{ (row.uom or "")|e }}</td></tr>
+		{% else %}
+		<tr><td colspan="3">No items: this CAD Pack has no Sales Order.</td></tr>
+		{% endfor %}
+	</table>
+
+	<h3>Finish</h3>
+	<p>{{ (doc.finish or "")|e }}{% if doc.powdercoat_colour %}, {{ doc.powdercoat_colour|e }}{% endif %}</p>
+
+	<h3>Key Dates</h3>
+	<table>
+		<tr><td class="label">Order Date</td><td>{{ frappe.utils.formatdate(doc.order_date) if doc.order_date else "" }}</td></tr>
+		<tr><td class="label">Expected Fabrication Completion</td><td>{{ frappe.utils.formatdate(doc.fabrication_completion_date) if doc.fabrication_completion_date else "" }}</td></tr>
+		<tr><td class="label">Expected Finishing Completion</td><td>{{ frappe.utils.formatdate(doc.finishing_completion_date) if doc.finishing_completion_date else "" }}</td></tr>
+		<tr><td class="label">Dispatch Date</td><td>{{ frappe.utils.formatdate(doc.dispatch_date) if doc.dispatch_date else "" }}</td></tr>
+	</table>
+
+	{{ m.special_requirements(doc) }}
+	{{ m.notes(doc) }}
+</div>

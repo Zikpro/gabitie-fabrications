@@ -1,0 +1,38 @@
+{% macro num(value) %}{% if value %}{{ "%g"|format(value) }}{% endif %}{% endmacro %}
+{% macro yesno(value) %}{{ "Yes" if value else "No" }}{% endmacro %}
+{% macro styles() %}
+<style>
+.cad-pack { font-size: 10.5pt; }
+.cad-pack h2 { font-size: 14pt; margin: 0 0 8px; }
+.cad-pack h3 { font-size: 11pt; margin: 14px 0 4px; }
+.cad-pack table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+.cad-pack th, .cad-pack td { border: 1px solid #999; padding: 3px 5px; vertical-align: top; text-align: left; }
+.cad-pack th { background: #eee; font-weight: bold; }
+.cad-pack td.label { width: 34%; font-weight: bold; }
+.cad-pack .picture { max-width: 100%; max-height: 700px; }
+.cad-pack tr { page-break-inside: avoid; }
+.cad-pack .keep { page-break-inside: avoid; }
+.cad-pack .page { page-break-before: always; }
+</style>
+{% endmacro %}
+{% macro special_requirements(doc) %}
+{% if doc.special_requirements %}
+<h3>Special Requirements</h3>
+<table>
+	<tr><th>Element</th><th>Requirement</th><th>Product / Brand and Colour</th><th>Notes</th></tr>
+	{% for row in doc.special_requirements %}
+	<tr>
+		<td>{{ row.element|e }}</td>
+		<td>{{ (row.requirement or "")|e }}</td>
+		<td>{{ (row.product_brand_colour or "")|e }}</td>
+		<td>{{ (row.notes or "")|e }}</td>
+	</tr>
+	{% endfor %}
+</table>
+{% endif %}
+{% endmacro %}
+{% macro notes(doc) %}
+{% if doc.customer_notes %}<h3>Customer Notes</h3><div>{{ doc.customer_notes }}</div>{% endif %}
+{% if doc.upgrades_notes %}<h3>Upgrades / Non-standard / Notes</h3><div>{{ doc.upgrades_notes }}</div>{% endif %}
+{% if doc.extra_information %}<h3>Extra Information</h3><div>{{ doc.extra_information }}</div>{% endif %}
+{% endmacro %}

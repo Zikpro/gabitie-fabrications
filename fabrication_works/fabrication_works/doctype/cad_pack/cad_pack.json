@@ -2,6 +2,7 @@
  "actions": [],
  "autoname": "naming_series:",
  "creation": "2026-11-07 10:00:00.000000",
+ "default_print_format": "CAD Pack",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -501,7 +502,8 @@
   {
    "fieldname": "inhouse_notes",
    "fieldtype": "Text Editor",
-   "label": "In-house Notes"
+   "label": "In-house Notes",
+   "print_hide": 1
   },
   {
    "fieldname": "upgrades_notes",
@@ -518,7 +520,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-07 12:00:00.000000",
+ "modified": "2026-11-07 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "CAD Pack",
