@@ -16,3 +16,7 @@ Append-only. A row stays until Kamran closes it. Statuses: OPEN · CLAIMED-DONE 
 | FILES-1 | 2026-11-07 | Restore the copy with its public and private files, needed for pictures and prints | QA report | OPEN |
 | WALK-1 | 2026-11-07 | Walk as single-role Office, Sales, CAD once front-end permissions are set | testing.md 4a | OPEN |
 | CAT-1 | 2026-11-07 | Default working days per Item Category (N1 in Project Notes), then walk the pre-fill | Project Notes | OPEN |
+| CONN-1 | 2026-11-07 | Find the cause of `1040 Too many connections` and brief 500s on the copy; check whether live is exposed | QA report | OPEN |
+| CFG-2 | 2026-11-07 | At go-live tick Issues CAD Packs on Gabitie Group Ltd | Req U7 | OPEN |
+| PH2-CREATE | 2026-11-07 | Create button and filling | Req U4 | CLAIMED-DONE walk 19/19 docs/QA_2026-11-07.md 2026-11-07 |
+| PH2-QF | 2026-11-05 | Repair "Sales order to QF" webhook | Req 7.1 | OPEN: waits for Jodie's address |
