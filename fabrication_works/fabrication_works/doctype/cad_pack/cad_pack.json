@@ -49,6 +49,7 @@
   "total_landings",
   "column_break_sum",
   "finish",
+  "finish_needs_colour",
   "powdercoat_colour",
   "collection_delivery",
   "assembly",
@@ -342,12 +343,21 @@
   },
   {
    "fieldname": "finish",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "label": "Finish",
-   "options": "\nNone\nGalvanised\nPowdercoated\nGalvanised + powdercoated"
+   "link_filters": "[[\"Finish\", \"enabled\", \"=\", 1]]",
+   "options": "Finish"
   },
   {
-   "depends_on": "eval:doc.finish && doc.finish.toLowerCase().includes('powdercoat')",
+   "fetch_from": "finish.needs_powdercoat_colour",
+   "fieldname": "finish_needs_colour",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Finish Needs Colour",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.finish_needs_colour",
    "description": "For example a RAL code.",
    "fieldname": "powdercoat_colour",
    "fieldtype": "Data",
@@ -413,8 +423,10 @@
   },
   {
    "fieldname": "stringer_type",
-   "fieldtype": "Data",
-   "label": "Stringer Type"
+   "fieldtype": "Link",
+   "label": "Stringer Type",
+   "link_filters": "[[\"Stringer Type\", \"enabled\", \"=\", 1]]",
+   "options": "Stringer Type"
   },
   {
    "fieldname": "stringer_style",
@@ -442,8 +454,10 @@
   },
   {
    "fieldname": "balustrade_type",
-   "fieldtype": "Data",
-   "label": "Balustrade Type"
+   "fieldtype": "Link",
+   "label": "Balustrade Type",
+   "link_filters": "[[\"Balustrade Type\", \"enabled\", \"=\", 1]]",
+   "options": "Balustrade Type"
   },
   {
    "fieldname": "requires_less_than_100mm_gap",
@@ -529,7 +543,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-07 16:13:38.400889",
+ "modified": "2026-11-07 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "CAD Pack",

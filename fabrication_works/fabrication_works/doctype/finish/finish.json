@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "autoname": "field:finish_name",
+ "creation": "2026-11-07 18:00:00.000000",
+ "description": "For example Galvanised or Powdercoated.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "finish_name",
+  "enabled",
+  "needs_powdercoat_colour",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "finish_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Finish",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "description": "Untick to stop offering it on new documents. Documents that use it keep it.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "default": "0",
+   "description": "Tick to ask for a powdercoat colour when this finish is chosen.",
+   "fieldname": "needs_powdercoat_colour",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Needs Powdercoat Colour"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-07 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Fabrication Works",
+ "name": "Finish",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 1,
+ "search_fields": "enabled",
+ "sort_field": "finish_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "finish_name"
+}

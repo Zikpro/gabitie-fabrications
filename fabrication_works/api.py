@@ -25,6 +25,21 @@ LANDING_DIMENSIONS = {
 CLEAR_NUMBER = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*(?:mm)?\s*$", re.IGNORECASE)
 
 
+# CAD Pack field -> the site's list it must come from. A value not on the list is left for staff, not guessed.
+LISTED = {"stringer_type": "Stringer Type", "finish": "Finish"}
+
+
+def listed(doctype, value, unlisted, label):
+	"""The value if it is on the list; otherwise None, and the wording is kept so nothing is lost."""
+	value = (value or "").strip()
+	if not value:
+		return None
+	if frappe.db.exists(doctype, value):
+		return value
+	unlisted.append(_("{0}: {1} (not on the {2} list)").format(label, value, doctype))
+	return None
+
+
 def clear_number(value):
 	"""A plain figure, with or without mm. Anything else (a range, "~250", "Spiral") is not guessed at."""
 	match = CLEAR_NUMBER.match(str(value)) if value not in (None, "") else None
@@ -85,6 +100,7 @@ def fill_pack(order):
 		return found
 
 	pack = frappe.new_doc("CAD Pack")
+	unlisted = []
 	pack.update(
 		{
 			"sales_order": order.name,
@@ -96,7 +112,7 @@ def fill_pack(order):
 			"customer_email": order.get("contact_email"),
 			"order_date": order.transaction_date,
 			"product": ", ".join(dict.fromkeys(row.item_name for row in order.items)),
-			"finish": value("finish"),
+			"finish": listed("Finish", value("finish"), unlisted, _("Finish")),
 			"powdercoat_colour": value("powdercoat_colour"),
 			**working_days(order, quotation),
 			"customer_notes": value("custom_customer_note"),
@@ -109,19 +125,23 @@ def fill_pack(order):
 	for fieldname, (_label, source) in SPECIFICATION.items():
 		target = PACK_FIELD.get(fieldname, fieldname)
 		found = value(fieldname, source)
-		pack.set(target, clear_number(found) if target == "total_height_mm" else found)
+		if target == "total_height_mm":
+			found = clear_number(found)
+		elif target in LISTED:
+			found = listed(LISTED[target], found, unlisted, pack.meta.get_label(target))
+		pack.set(target, found)
 	if quotation:
 		if quotation.get("quotation_to") == "Lead":
 			pack.customer_lead_no = quotation.party_name
 		pack.upgrades_notes = quotation.get("custom_additionial_optional_extras_and_upgrades_note")
-	fill_rows(pack, order, quotation)
+	fill_rows(pack, order, quotation, unlisted)
 	return pack
 
 
-def fill_rows(pack, order, quotation):
-	"""Figures that are not plain numbers stay readable in Extra Information instead of being lost."""
+def fill_rows(pack, order, quotation, unlisted):
+	"""Figures that are not plain numbers, and values not on a list, stay readable in Extra Information."""
 	unclear = []
-	tread_type = quotation.get("custom_tread_design1") if quotation else None
+	tread_type = listed("Tread Type", quotation.get("custom_tread_design1"), unlisted, _("Tread Type")) if quotation else None
 	rows = order.get("staircase_items") or (quotation.get("custom_staircase_items") if quotation else None) or []
 	for source in rows:
 		label = source.get("staircase_spec_name") or source.get("staircase_type")
@@ -147,8 +167,20 @@ def fill_rows(pack, order, quotation):
 				row.set(to_field, number)
 			elif value not in (None, ""):
 				unclear.append(f"{label}, {row.meta.get_label(to_field)}: {value}")
+	parts = []
 	if unclear:
-		pack.extra_information = "<p>{}</p><ul>{}</ul>".format(
-			_("From the Quotation, not plain numbers, so please enter the figures above:"),
-			"".join(f"<li>{frappe.utils.escape_html(line)}</li>" for line in unclear),
+		parts.append(
+			"<p>{}</p><ul>{}</ul>".format(
+				_("From the Quotation, not plain numbers, so please enter the figures above:"),
+				"".join(f"<li>{frappe.utils.escape_html(line)}</li>" for line in unclear),
+			)
 		)
+	if unlisted:
+		parts.append(
+			"<p>{}</p><ul>{}</ul>".format(
+				_("From the Quotation, not on a list, so left blank. Add them to the list or choose another:"),
+				"".join(f"<li>{frappe.utils.escape_html(line)}</li>" for line in unlisted),
+			)
+		)
+	if parts:
+		pack.extra_information = "".join(parts)

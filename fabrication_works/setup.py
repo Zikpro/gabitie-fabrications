@@ -8,6 +8,16 @@ ITEM_CATEGORY = "Item Category - Enquiry"
 STAIRCASE_ROW = "Staircase Run"
 DEFAULT_ELEMENTS = ("Treads / Decking", "Balustrade", "Handrail", "Landing", "Stringer", "Finish", "Other")
 
+# Lists the site keeps itself. Each starts from these, the site's own Quotation options and every value already used.
+FINISHES = {"None": 0, "Galvanised": 0, "Powdercoated": 1, "Galvanised + powdercoated": 1}
+OPTION_LISTS = {
+	"Stringer Type": {"field": "stringer_type_name", "defaults": (), "quotation": "custom_stringer_bar", "used": (("CAD Pack", "stringer_type"),)},
+	"Balustrade Type": {"field": "balustrade_type_name", "defaults": (), "quotation": None, "used": (("CAD Pack", "balustrade_type"),)},
+	"Tread Type": {"field": "tread_type_name", "defaults": ("Open", "Extended", "Closed", "Mesh"), "quotation": "custom_tread_design1", "used": (("CAD Pack Run", "tread_type"),)},
+	"Stringer Design": {"field": "stringer_design_name", "defaults": ("Std 50 x 100 mm Box", "8 x 250 mm Flat", "None"), "quotation": None, "used": (("CAD Pack Run", "bottom_design"), ("CAD Pack Landing", "landing_stringer_design"))},
+	"Finish": {"field": "finish_name", "defaults": tuple(FINISHES), "quotation": None, "used": (("CAD Pack", "finish"), ("Quotation", "finish"), ("Sales Order", "finish"))},
+}
+
 # Sales Order field -> the Quotation field it carries.
 SPECIFICATION = {
 	"staircase_design": ("Design", "custom_staircase_design"),
@@ -73,6 +83,7 @@ def after_install():
 def reconcile():
 	"""Safe to run any number of times."""
 	seed_elements()
+	seed_option_lists()
 	seed_confirmation_settings()
 	add_site_dependent_fields()
 
@@ -83,6 +94,30 @@ def seed_elements():
 			frappe.get_doc({"doctype": "Special Requirement Element", "element_name": name}).insert(
 				ignore_permissions=True
 			)
+
+
+def option_values(name, spec):
+	values = list(spec["defaults"])
+	if spec["quotation"]:
+		field = frappe.get_meta("Quotation").get_field(spec["quotation"])
+		if field and field.fieldtype == "Select":
+			values += (field.options or "").split("\n")
+	for doctype, fieldname in spec["used"]:
+		if frappe.get_meta(doctype).has_field(fieldname):
+			values += frappe.get_all(doctype, fields=[fieldname], distinct=True, pluck=fieldname)
+	return [value for value in dict.fromkeys((value or "").strip() for value in values) if value]
+
+
+def seed_option_lists():
+	"""Never changes or removes an entry, so the site's own edits stand."""
+	for name, spec in OPTION_LISTS.items():
+		for value in option_values(name, spec):
+			if frappe.db.exists(name, value):
+				continue
+			doc = frappe.get_doc({"doctype": name, spec["field"]: value})
+			if name == "Finish":
+				doc.needs_powdercoat_colour = FINISHES.get(value, 0)
+			doc.insert(ignore_permissions=True)
 
 
 def field_before_connections(doctype):

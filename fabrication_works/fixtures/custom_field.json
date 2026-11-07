@@ -27,10 +27,24 @@
   "dt": "Quotation",
   "fieldname": "finish",
   "label": "Finish",
-  "fieldtype": "Select",
+  "fieldtype": "Link",
   "insert_after": "production_section",
   "module": "Fabrication Works",
-  "options": "\nNone\nGalvanised\nPowdercoated\nGalvanised + powdercoated"
+  "options": "Finish",
+  "link_filters": "[[\"Finish\", \"enabled\", \"=\", 1]]"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Quotation-finish_needs_colour",
+  "dt": "Quotation",
+  "fieldname": "finish_needs_colour",
+  "label": "Finish Needs Colour",
+  "fieldtype": "Check",
+  "insert_after": "finish",
+  "module": "Fabrication Works",
+  "fetch_from": "finish.needs_powdercoat_colour",
+  "hidden": 1,
+  "read_only": 1
  },
  {
   "doctype": "Custom Field",
@@ -51,9 +65,9 @@
   "fieldname": "powdercoat_colour",
   "label": "Powdercoat Colour",
   "fieldtype": "Data",
-  "insert_after": "finish",
+  "insert_after": "finish_needs_colour",
   "module": "Fabrication Works",
-  "depends_on": "eval:doc.finish && doc.finish.toLowerCase().includes('powdercoat')",
+  "depends_on": "eval:doc.finish_needs_colour",
   "description": "For example a RAL code."
  },
  {
@@ -118,10 +132,24 @@
   "dt": "Sales Order",
   "fieldname": "finish",
   "label": "Finish",
-  "fieldtype": "Select",
+  "fieldtype": "Link",
   "insert_after": "production_section",
   "module": "Fabrication Works",
-  "options": "\nNone\nGalvanised\nPowdercoated\nGalvanised + powdercoated"
+  "options": "Finish",
+  "link_filters": "[[\"Finish\", \"enabled\", \"=\", 1]]"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-finish_needs_colour",
+  "dt": "Sales Order",
+  "fieldname": "finish_needs_colour",
+  "label": "Finish Needs Colour",
+  "fieldtype": "Check",
+  "insert_after": "finish",
+  "module": "Fabrication Works",
+  "fetch_from": "finish.needs_powdercoat_colour",
+  "hidden": 1,
+  "read_only": 1
  },
  {
   "doctype": "Custom Field",
@@ -142,9 +170,9 @@
   "fieldname": "powdercoat_colour",
   "label": "Powdercoat Colour",
   "fieldtype": "Data",
-  "insert_after": "finish",
+  "insert_after": "finish_needs_colour",
   "module": "Fabrication Works",
-  "depends_on": "eval:doc.finish && doc.finish.toLowerCase().includes('powdercoat')",
+  "depends_on": "eval:doc.finish_needs_colour",
   "description": "For example a RAL code."
  },
  {

@@ -74,9 +74,10 @@
   },
   {
    "fieldname": "tread_type",
-   "fieldtype": "Select",
-   "label": "Tread Open/Extended/Closed/Mesh",
-   "options": "\nOpen\nExtended\nClosed\nMesh"
+   "fieldtype": "Link",
+   "label": "Tread Type",
+   "link_filters": "[[\"Tread Type\", \"enabled\", \"=\", 1]]",
+   "options": "Tread Type"
   },
   {
    "fieldname": "handrails",
@@ -86,9 +87,10 @@
   },
   {
    "fieldname": "bottom_design",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "label": "Bottom Design",
-   "options": "\nStd 50 x 100 mm Box\n8 x 250 mm Flat\nNone"
+   "link_filters": "[[\"Stringer Design\", \"enabled\", \"=\", 1]]",
+   "options": "Stringer Design"
   },
   {
    "fieldname": "handrail_extension_300mm",
@@ -106,7 +108,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-11-07 12:00:00.000000",
+ "modified": "2026-11-07 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "CAD Pack Run",
