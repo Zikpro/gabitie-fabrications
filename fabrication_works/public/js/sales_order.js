@@ -13,6 +13,16 @@ frappe.ui.form.on("Sales Order", {
 				},
 				__("Create")
 			);
+			frm.add_custom_button(
+				__("Drawing Confirmation"),
+				() => {
+					frappe.model.open_mapped_doc({
+						method: "fabrication_works.fabrication_works.doctype.drawing_confirmation.drawing_confirmation.make_from_order",
+						frm,
+					});
+				},
+				__("Create")
+			);
 		});
 	},
 });

@@ -77,6 +77,32 @@
  },
  {
   "doctype": "Custom Field",
+  "name": "Sales Order-drawing_confirmation_date_signed",
+  "dt": "Sales Order",
+  "fieldname": "drawing_confirmation_date_signed",
+  "label": "Drawing Confirmation Date Signed",
+  "fieldtype": "Date",
+  "read_only": 1,
+  "allow_on_submit": 1,
+  "no_copy": 1,
+  "insert_after": "drawing_confirmation_status",
+  "module": "Fabrication Works"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-drawing_confirmation_status",
+  "dt": "Sales Order",
+  "fieldname": "drawing_confirmation_status",
+  "label": "Drawing Confirmation Status",
+  "fieldtype": "Data",
+  "read_only": 1,
+  "allow_on_submit": 1,
+  "no_copy": 1,
+  "insert_after": "finishing_working_days",
+  "module": "Fabrication Works"
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Sales Order-fabrication_working_days",
   "dt": "Sales Order",
   "fieldname": "fabrication_working_days",

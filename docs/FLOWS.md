@@ -10,3 +10,8 @@
 | F6 | Office | Create a CAD Pack from an order | Submitted Sales Order, Create, CAD Pack, check, save | Header, specification, runs, landings, notes, days filled; unclear figures listed in Extra Information |
 | F7 | Office | Try a second CAD Pack | Create again on the same order | Refused, naming the existing CAD Pack |
 | F8 | CAD/Office | Print a CAD Pack | Open CAD Pack, Print | Staircases category gets Specification Chart and Layout; others get the standard print; wording not codes; in-house notes absent |
+| F9 | Office | Send drawings for sign-off | Set drawing requirement, submit CAD Pack, Create Drawing Confirmation, attach PDF, Send to customer | Status Sent to customer; shown on Sales Order; customer emailed a link |
+| F10 | Customer | Approve drawings | Open link, sign in, download drawings, tick every point, name, sign, Approve | Approved; date signed on the Sales Order |
+| F11 | Customer | Ask for changes | Open link, add a note, Request changes | Changes requested; note kept |
+| F12 | Customer | Be refused | Tick some points and Approve; or open another customer's link | A sentence saying what to do; no data shown |
+| F13 | Office | Revise after changes | Revise on the confirmation, update CAD Pack, submit, attach new PDF, send | New version of both with the same Works Order No. |

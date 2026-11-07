@@ -10,3 +10,6 @@
 - 2026-11-07 Currency precision: the shared standard wants a site-wide setting; a client app must not change that on a customer's site, so each Currency field in this app sets precision 2 and the test checks that.
 - 2026-11-07 Which companies issue CAD Packs is a tick box on Company (Issues CAD Packs), set from the front end, so no company name is in the code. Req U7: on this client, Gabitie Group Ltd only.
 - 2026-11-07 Create fills a new unsaved CAD Pack. Handrails: Quantity 2 fills Both, otherwise blank. Unclear figures stay blank with their wording in Extra Information. These follow the suggestions in Field List section 7, pending Jodie.
+- 2026-11-07 Portal customers are website users with NO roles. ERPNext's Customer role was rejected because the standard API checks it, not the customer. ERPNext also gives that role to everyone in a Customer's portal users table, so the app does not use the table. A person sees a confirmation only if they signed in with the address it was sent to (fabrication_works.portal).
+- 2026-11-07 A Drawing Confirmation is submitted when it is sent; customer responses are allowed on the submitted document. The CAD Pack must be submitted first.
+- 2026-11-07 Checklist wording is the job form's, held on Drawing Confirmation Settings. The form's opening line named the company, so it uses {company}.

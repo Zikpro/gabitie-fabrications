@@ -1,0 +1,29 @@
+{% set introduction = frappe.db.get_single_value("Drawing Confirmation Settings", "introduction") %}
+{% set closing = frappe.db.get_single_value("Drawing Confirmation Settings", "closing") %}
+<style>
+.dc { font-size: 10.5pt; } .dc h2 { font-size: 14pt; text-align: center; margin: 0 0 12px; }
+.dc table { width: 100%; border-collapse: collapse; margin: 8px 0; } .dc td { padding: 3px 5px; vertical-align: top; }
+.dc .box { width: 28px; text-align: center; font-weight: bold; } .dc .signature { max-height: 90px; }
+</style>
+<div class="dc">
+	<h2>DRAWING CONFIRMATION</h2>
+	<table>
+		<tr><td style="width: 25%"><b>Customer Name</b></td><td>{{ (doc.customer_name or "")|e }}</td></tr>
+		<tr><td><b>Order Number</b></td><td>{{ (doc.works_order_no or "")|e }}</td></tr>
+		<tr><td><b>Sales Order</b></td><td>{{ (doc.sales_order or "")|e }}</td></tr>
+		<tr><td><b>Date</b></td><td>{{ frappe.utils.formatdate(doc.confirmation_date) if doc.confirmation_date else "" }}</td></tr>
+	</table>
+	<div>{{ (introduction or "").replace("{company}", (doc.company or "")|e) }}</div>
+	<table>
+		{% for row in doc.checklist %}
+		<tr><td class="box">{{ "&#10003;" if row.confirmed else "&#9633;" }}</td><td>{{ row.point|e }}</td></tr>
+		{% endfor %}
+	</table>
+	<div>{{ closing or "" }}</div>
+	{% if doc.customer_notes %}<p><b>Customer Notes</b><br>{{ doc.customer_notes|e }}</p>{% endif %}
+	<table>
+		<tr><td style="width: 25%"><b>Agreed by</b></td><td>{{ (doc.agreed_by or "")|e }}</td></tr>
+		<tr><td><b>Date</b></td><td>{{ frappe.utils.formatdate(doc.date_signed) if doc.date_signed else "" }}</td></tr>
+		<tr><td><b>Signature</b></td><td>{% if doc.signature %}<img class="signature" src="{{ doc.signature|e }}">{% endif %}</td></tr>
+	</table>
+</div>

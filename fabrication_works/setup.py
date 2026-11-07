@@ -23,6 +23,45 @@ SPECIFICATION = {
 }
 
 
+# The job form's wording. Editable on Drawing Confirmation Settings, so a site can reword it without development.
+DEFAULT_POINTS = (
+	"Is the floor to floor height correct?",
+	"Are the rise & going correct?",
+	"Is there a clear 50mm-75mm space between the handrail and any adjacent wall?",
+	"Will the staircase fit within the floor space available?",
+	"Will the landing posts block any doors or windows?",
+	"Is there a landing area/space at the bottom of the stair equal to or more than the width of the stair? For buildings other than dwellings this is increased to a minimum unobstructed length of 1200mm",
+	"Do you have any doors which open out onto the landing area? If so please note the appropriate requirements in part K 1.19-1.24",
+	"You are happy with the staircase overall design.",
+)
+DEFAULT_INTRODUCTION = (
+	"<p>Thank you for choosing {company}.</p>"
+	"<p>We have now completed your CAD drawings as per our quotation. Please see the attached drawings for confirmation.</p>"
+	"<p>Your order has been drawn as per our interpretation of the information/drawings provided. Please look over the drawings and check the measurements and specifications are correct as per your requirements.</p>"
+	"<p>As regulations vary depending on usage and your local building control's interpretation of the regulations, here are some things for you to double-check:</p>"
+)
+DEFAULT_CLOSING = (
+	"<p>We always suggest running this past your local building control, this is usually a free service. Details for your local building control can be found on your local council website.</p>"
+	"<p>If you have limited space, building control may give you sign off for a staircase that does not meet general regulations. If your staircase is a like for like replacement you may not need to conform to current regulations, however, if you do have the space to do so building control may insist.</p>"
+	"<p>Once checked, please sign below to confirm you are happy for manufacturing to commence to these dimensions. Manufacturing will not commence until we have written confirmation from you to go ahead as drawn.</p>"
+)
+DEFAULT_EMAIL = "<p>Your CAD drawings are ready for you to check. Please open the link below, sign in with this email address, and let us know whether to go ahead.</p>"
+
+
+def seed_confirmation_settings():
+	"""Only fills an empty record, so a site's own wording is never overwritten."""
+	settings = frappe.get_single("Drawing Confirmation Settings")
+	if settings.points:
+		return
+	settings.introduction = DEFAULT_INTRODUCTION
+	settings.closing = DEFAULT_CLOSING
+	settings.email_subject = "Drawing confirmation for {name}"
+	settings.email_message = DEFAULT_EMAIL
+	for point in DEFAULT_POINTS:
+		settings.append("points", {"point": point})
+	settings.save(ignore_permissions=True)
+
+
 def after_install():
 	"""install-app marks every patch as done without running it, so adoption must also run from here."""
 	from fabrication_works.patches.adopt_cad_pack import execute
@@ -33,6 +72,7 @@ def after_install():
 def reconcile():
 	"""Safe to run any number of times."""
 	seed_elements()
+	seed_confirmation_settings()
 	add_site_dependent_fields()
 
 

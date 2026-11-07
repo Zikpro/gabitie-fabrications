@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "creation": "2026-11-07 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "introduction",
+  "points",
+  "closing",
+  "email_section",
+  "email_subject",
+  "email_message"
+ ],
+ "fields": [
+  {
+   "description": "Shown to the customer above the checklist. {company} is replaced by your company name.",
+   "fieldname": "introduction",
+   "fieldtype": "Text Editor",
+   "label": "Introduction"
+  },
+  {
+   "fieldname": "points",
+   "fieldtype": "Table",
+   "label": "Checklist Points",
+   "options": "Drawing Confirmation Template Point",
+   "reqd": 1
+  },
+  {
+   "description": "Shown to the customer above the signature.",
+   "fieldname": "closing",
+   "fieldtype": "Text Editor",
+   "label": "Closing Wording"
+  },
+  {
+   "fieldname": "email_section",
+   "fieldtype": "Section Break",
+   "label": "Email to the Customer"
+  },
+  {
+   "description": "{name} is replaced by the Works Order No.",
+   "fieldname": "email_subject",
+   "fieldtype": "Data",
+   "label": "Email Subject"
+  },
+  {
+   "description": "The link to the confirmation is added below this message.",
+   "fieldname": "email_message",
+   "fieldtype": "Text Editor",
+   "label": "Email Message"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-07 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Fabrication Works",
+ "name": "Drawing Confirmation Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
