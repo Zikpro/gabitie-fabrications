@@ -6,6 +6,9 @@ import json
 import frappe
 from frappe import _
 
+from fabrication_works.fabrication_works.doctype.construction_change_order.construction_change_order import (
+	record_response as record_change_response,
+)
 from fabrication_works.fabrication_works.doctype.drawing_confirmation.drawing_confirmation import (
 	SENT,
 	record_response,
@@ -39,6 +42,30 @@ def get_confirmation(name):
 	if not email or not sent_to or sent_to.strip().lower() != email:
 		raise frappe.PermissionError(_("This drawing confirmation is not available to you."))
 	return frappe.get_doc("Drawing Confirmation", name)
+
+
+def get_change_order(name):
+	sent_to = frappe.db.get_value("Construction Change Order", {"name": name, "docstatus": 1}, "customer_email")
+	email = my_email()
+	if not email or not sent_to or sent_to.strip().lower() != email:
+		raise frappe.PermissionError(_("This change order is not available to you."))
+	return frappe.get_doc("Construction Change Order", name)
+
+
+def my_change_orders():
+	email = my_email()
+	if not email:
+		return []
+	return frappe.get_all(
+		"Construction Change Order",
+		filters={"customer_email": email, "docstatus": 1},
+		fields=["name", "works_order_no", "sales_order", "status", "change_form_date"],
+		order_by="creation desc",
+	)
+
+
+def change_orders_for(sales_order):
+	return [row for row in my_change_orders() if row.sales_order == sales_order]
 
 
 def clean_signature(signature):
@@ -87,6 +114,38 @@ def download_drawings(name: str):
 	if not doc.drawings_pdf:
 		frappe.throw(_("No drawings are attached to this confirmation."))
 	file_doc = frappe.get_doc("File", {"file_url": doc.drawings_pdf, "attached_to_name": doc.name, "attached_to_doctype": doc.doctype})
+	frappe.response.filename = file_doc.file_name
+	frappe.response.filecontent = file_doc.get_content()
+	frappe.response.type = "download"
+
+
+@frappe.whitelist(methods=["POST"])
+def respond_change_order(name: str, action: str, notes: str | None = None, agreed_by: str | None = None, signature: str | None = None, confirmed: str | None = None):
+	doc = get_change_order(name)
+	if doc.status != SENT:
+		frappe.throw(_("A response has already been recorded for this change order: {0}.").format(doc.status))
+	notes = (notes or "").strip()
+	agreed_by = (agreed_by or "").strip()
+	if action == "approve":
+		if not agreed_by:
+			frappe.throw(_("Please enter your name in Agreed by before approving."))
+		record_change_response(doc, True, notes, agreed_by, clean_signature(signature))
+	elif action == "changes":
+		if not notes:
+			frappe.throw(_("Please add a note saying what needs to change."))
+		record_change_response(doc, False, notes, None, None)
+	else:
+		frappe.throw(_("Unknown response: {0}.").format(action))
+	return doc.status
+
+
+@frappe.whitelist()
+def download_change_document(name: str, row: str):
+	doc = get_change_order(name)
+	entry = next((item for item in doc.supporting_documents if item.name == row), None)
+	if not entry or not entry.attachment:
+		frappe.throw(_("That document is not attached to this change order."))
+	file_doc = frappe.get_doc("File", {"file_url": entry.attachment, "attached_to_name": doc.name, "attached_to_doctype": doc.doctype})
 	frappe.response.filename = file_doc.file_name
 	frappe.response.filecontent = file_doc.get_content()
 	frappe.response.type = "download"

@@ -49,6 +49,8 @@ class CADPack(Document):
 
 	def before_cancel(self):
 		self.status = STATUS[2]
+		# A Change Order stays on record and approves a revision of this pack, so it must not block the cancel.
+		self.ignore_linked_doctypes = ("Construction Change Order",)
 
 	def set_dates(self):
 		if not self.order_date or self.fabrication_working_days is None:

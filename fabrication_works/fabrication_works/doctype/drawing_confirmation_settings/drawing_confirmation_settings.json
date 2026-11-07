@@ -9,7 +9,9 @@
   "closing",
   "email_section",
   "email_subject",
-  "email_message"
+  "email_message",
+  "change_order_section",
+  "change_order_item"
  ],
  "fields": [
   {
@@ -47,12 +49,24 @@
    "fieldname": "email_message",
    "fieldtype": "Text Editor",
    "label": "Email Message"
+  },
+  {
+   "fieldname": "change_order_section",
+   "fieldtype": "Section Break",
+   "label": "Change Orders"
+  },
+  {
+   "description": "A non-stock service item. An approved price change is added to the Sales Order as a line of this item.",
+   "fieldname": "change_order_item",
+   "fieldtype": "Link",
+   "label": "Change of Order Item",
+   "options": "Item"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-07 15:00:00.000000",
+ "modified": "2026-11-07 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "Drawing Confirmation Settings",

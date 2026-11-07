@@ -1,0 +1,50 @@
+<style>
+.cco { font-size: 10.5pt; } .cco h2 { font-size: 14pt; text-align: center; margin: 0 0 10px; } .cco h3 { font-size: 11pt; margin: 12px 0 4px; }
+.cco table { width: 100%; border-collapse: collapse; margin-bottom: 6px; } .cco td, .cco th { border: 1px solid #999; padding: 3px 5px; vertical-align: top; text-align: left; }
+.cco th { background: #eee; } .cco td.label { width: 45%; font-weight: bold; } .cco .signature { max-height: 90px; }
+</style>
+{% macro money(value) %}{{ frappe.utils.fmt_money(value or 0, 2, doc.currency) }}{% endmacro %}
+<div class="cco">
+	<h2>CONSTRUCTION CHANGE ORDER</h2>
+	<table>
+		<tr><td class="label">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td></tr>
+		<tr><td class="label">Company Name</td><td>{{ (doc.customer_company_name or "")|e }}</td></tr>
+		<tr><td class="label">Customer Location</td><td>{{ (doc.customer_location or "")|e }}</td></tr>
+		<tr><td class="label">Customer Tel</td><td>{{ (doc.customer_tel or "")|e }}</td></tr>
+		<tr><td class="label">Customer Email</td><td>{{ (doc.customer_email or "")|e }}</td></tr>
+		<tr><td class="label">Change Requested By</td><td>{{ (doc.change_requested_by or "")|e }}</td></tr>
+		<tr><td class="label">Change Form Date</td><td>{{ frappe.utils.formatdate(doc.change_form_date) if doc.change_form_date else "" }}</td></tr>
+		<tr><td class="label">Works Order No. / Sales Order</td><td>{{ (doc.works_order_no or "")|e }} / {{ (doc.sales_order or "")|e }}</td></tr>
+	</table>
+	<h3>Change Request Overview</h3>
+	<div>{{ doc.description_of_changes or "" }}</div>
+	{% if doc.reason_for_change %}<p><b>Reason for Change:</b> {{ doc.reason_for_change|e }}</p>{% endif %}
+	{% if doc.supporting_documents %}
+	<h3>Support and Justification Documents</h3>
+	<ul>{% for row in doc.supporting_documents %}<li>{{ row.description|e }}</li>{% endfor %}</ul>
+	{% endif %}
+	{% if doc.components %}
+	<h3>Specifications</h3>
+	<table><tr><th>Component</th><th>Change</th></tr>{% for row in doc.components %}<tr><td>{{ row.component|e }}</td><td>{{ row.change|e }}</td></tr>{% endfor %}</table>
+	{% endif %}
+	{% if doc.additional_information %}<h3>Additional Information</h3><p>{{ doc.additional_information|e }}</p>{% endif %}
+	<h3>Change in Contract Price (before VAT)</h3>
+	<table>
+		<tr><td class="label">Original Price</td><td>{{ money(doc.original_price) }}</td></tr>
+		<tr><td class="label">Net Changes of Previous Change Orders</td><td>{{ money(doc.previous_price_changes) }}</td></tr>
+		<tr><td class="label">Net Increase / Decrease</td><td>{{ money(doc.price_change) }}</td></tr>
+		<tr><td class="label">Total Contract Price With Approved Changes</td><td>{{ money(doc.total_price) }}</td></tr>
+	</table>
+	<h3>Change in Contract Times (days)</h3>
+	<table>
+		<tr><td class="label">Original Times</td><td>{{ doc.original_time_days or 0 }}</td></tr>
+		<tr><td class="label">Net Changes of Previous Change Orders</td><td>{{ doc.previous_time_changes_days or 0 }}</td></tr>
+		<tr><td class="label">Net Increase / Decrease</td><td>{{ doc.time_change_days or 0 }}</td></tr>
+		<tr><td class="label">Total Contract Time With Approved Changes</td><td>{{ doc.total_time_days or 0 }}</td></tr>
+	</table>
+	<table style="margin-top: 10px">
+		<tr><td class="label">Agreed by</td><td>{{ (doc.agreed_by or "")|e }}</td></tr>
+		<tr><td class="label">Date</td><td>{{ frappe.utils.formatdate(doc.date_signed) if doc.date_signed else "" }}</td></tr>
+		<tr><td class="label">Signature</td><td>{% if doc.signature %}<img class="signature" src="{{ doc.signature|e }}">{% endif %}</td></tr>
+	</table>
+</div>

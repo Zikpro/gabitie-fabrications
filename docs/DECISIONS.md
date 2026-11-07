@@ -13,3 +13,6 @@
 - 2026-11-07 Portal customers are website users with NO roles. ERPNext's Customer role was rejected because the standard API checks it, not the customer. ERPNext also gives that role to everyone in a Customer's portal users table, so the app does not use the table. A person sees a confirmation only if they signed in with the address it was sent to (fabrication_works.portal).
 - 2026-11-07 A Drawing Confirmation is submitted when it is sent; customer responses are allowed on the submitted document. The CAD Pack must be submitted first.
 - 2026-11-07 Checklist wording is the job form's, held on Drawing Confirmation Settings. The form's opening line named the company, so it uses {company}.
+- 2026-11-07 A Change Order is submitted when sent; approval adds the Sales Order line and revises the CAD Pack. If a follow-up step fails, the customer's approval stands, the reason shows in Approval Problem and staff can Retry. An approved Change Order cannot be cancelled; a reversal is another Change Order.
+- 2026-11-07 Approval leaves the new CAD Pack version as a draft for staff to enter the changed specification, then submit. The new Drawing Confirmation is also a draft, for the revised drawings (R11).
+- 2026-11-07 Which item is the Change of Order line is a setting on Drawing Confirmation Settings, so the item is site data, not code.

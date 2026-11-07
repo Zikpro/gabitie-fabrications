@@ -6,7 +6,10 @@ app_email = "info@zikpro.com"
 app_license = "GPL-3.0"
 required_apps = ["erpnext"]
 
-website_route_rules = [{"from_route": "/drawing-confirmation/<name>", "to_route": "drawing_confirmation"}]
+website_route_rules = [
+	{"from_route": "/drawing-confirmation/<name>", "to_route": "drawing_confirmation"},
+	{"from_route": "/change-order/<name>", "to_route": "change_order"},
+]
 
 after_install = "fabrication_works.setup.after_install"
 before_tests = "fabrication_works.tests.helpers.before_tests"

@@ -17,4 +17,18 @@
 {% else %}
 <p>You have no drawing confirmations yet. When your drawings are ready we will email you a link.</p>
 {% endif %}
+{% if change_orders %}
+<h2 class="mt-4">Change orders</h2>
+<table class="table">
+	<tr><th>Order</th><th>Sales Order</th><th>Date</th><th>Status</th></tr>
+	{% for row in change_orders %}
+	<tr>
+		<td><a href="/change-order/{{ row.name|e }}">{{ row.works_order_no|e }}</a></td>
+		<td>{{ row.sales_order|e }}</td>
+		<td>{{ frappe.utils.formatdate(row.change_form_date) if row.change_form_date else "" }}</td>
+		<td>{{ row.status|e }}</td>
+	</tr>
+	{% endfor %}
+</table>
+{% endif %}
 {% endblock %}

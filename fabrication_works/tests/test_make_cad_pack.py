@@ -45,6 +45,7 @@ class TestMakeCADPack(FrappeTestCase):
 		order.transaction_date = "2026-11-02"
 		for row in order.items:
 			row.delivery_date = "2027-01-29"
+			row.warehouse = frappe.db.get_value("Warehouse", {"company": COMPANY, "is_group": 0})
 		order.insert()
 		if submit:
 			order.submit()

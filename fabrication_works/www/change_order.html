@@ -1,0 +1,52 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_content %}
+{% if not doc %}
+<h1>{{ title }}</h1>
+<p>{{ refused }}</p>
+<p><a href="/drawing-confirmations">See your documents</a></p>
+{% else %}
+<h1>Change order</h1>
+<table class="table table-sm">
+	<tr><th style="width:35%">Customer</th><td>{{ doc.customer_name|e }}</td></tr>
+	<tr><th>Order number</th><td>{{ doc.works_order_no|e }}</td></tr>
+	<tr><th>Sales Order</th><td>{{ doc.sales_order|e }}</td></tr>
+	<tr><th>Date</th><td>{{ frappe.utils.formatdate(doc.change_form_date) if doc.change_form_date else "" }}</td></tr>
+	<tr><th>Status</th><td id="dc-status">{{ doc.status|e }}</td></tr>
+</table>
+<h2>What is changing</h2>
+<div>{{ doc.description_of_changes or "" }}</div>
+{% if doc.reason_for_change %}<p><b>Reason:</b> {{ doc.reason_for_change|e }}</p>{% endif %}
+{% if doc.components %}
+<table class="table table-sm"><tr><th>Component</th><th>Change</th></tr>{% for row in doc.components %}<tr><td>{{ row.component|e }}</td><td>{{ row.change|e }}</td></tr>{% endfor %}</table>
+{% endif %}
+{% if doc.additional_information %}<p>{{ doc.additional_information|e }}</p>{% endif %}
+{% if doc.supporting_documents %}
+<h2>Documents</h2>
+<ul>{% for row in doc.supporting_documents %}<li>{% if row.attachment %}<a href="/api/method/fabrication_works.portal.download_change_document?name={{ doc.name|urlencode }}&amp;row={{ row.name|urlencode }}">{{ row.description|e }}</a>{% else %}{{ row.description|e }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+<h2>Price and time</h2>
+<table class="table table-sm">
+	<tr><th style="width:60%">Original price (before VAT)</th><td>{{ money(doc.original_price) }}</td></tr>
+	<tr><th>Earlier changes</th><td>{{ money(doc.previous_price_changes) }}</td></tr>
+	<tr><th>This change</th><td>{{ money(doc.price_change) }}</td></tr>
+	<tr><th>New total (before VAT)</th><td>{{ money(doc.total_price) }}</td></tr>
+	<tr><th>Original time (days)</th><td>{{ doc.original_time_days or 0 }}</td></tr>
+	<tr><th>Earlier changes (days)</th><td>{{ doc.previous_time_changes_days or 0 }}</td></tr>
+	<tr><th>This change (days)</th><td>{{ doc.time_change_days or 0 }}</td></tr>
+	<tr><th>New total time (days)</th><td>{{ doc.total_time_days or 0 }}</td></tr>
+</table>
+<form id="dc-form">
+	<div class="form-group mt-3">
+		<label for="dc-notes">Notes</label>
+		<textarea class="form-control" id="dc-notes" rows="3"{% if not can_respond %} disabled{% endif %}>{{ (doc.customer_notes or "")|e }}</textarea>
+	</div>
+	{% if can_respond %}
+	<p>To approve, enter your name and sign. To ask for changes, say what needs to change in Notes.</p>
+	{% include "fabrication_works/templates/includes/portal_response.html" %}
+	{% elif doc.agreed_by %}
+	<p>Agreed by {{ doc.agreed_by|e }}{% if doc.date_signed %} on {{ frappe.utils.formatdate(doc.date_signed) }}{% endif %}.</p>
+	{% endif %}
+</form>
+{% endif %}
+{% endblock %}

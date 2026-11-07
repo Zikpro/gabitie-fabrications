@@ -1,0 +1,411 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-11-07 16:00:00.000000",
+ "default_print_format": "Construction Change Order",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "status",
+  "change_form_date",
+  "change_requested_by",
+  "company",
+  "currency",
+  "column_break_a",
+  "sales_order",
+  "cad_pack",
+  "works_order_no",
+  "amended_from",
+  "customer_section",
+  "customer",
+  "customer_name",
+  "customer_company_name",
+  "column_break_b",
+  "customer_location",
+  "customer_tel",
+  "customer_email",
+  "overview_section",
+  "description_of_changes",
+  "reason_for_change",
+  "supporting_documents",
+  "components",
+  "additional_information",
+  "price_section",
+  "price_change",
+  "original_price",
+  "previous_price_changes",
+  "total_price",
+  "column_break_c",
+  "time_change_days",
+  "original_time_days",
+  "previous_time_changes_days",
+  "total_time_days",
+  "response_section",
+  "customer_notes",
+  "agreed_by",
+  "column_break_d",
+  "signature",
+  "date_signed",
+  "after_approval_section",
+  "sales_order_line",
+  "new_cad_pack",
+  "column_break_e",
+  "new_drawing_confirmation",
+  "approval_problem"
+ ],
+ "fields": [
+  {
+   "default": "CCO-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "CCO-.#####",
+   "print_hide": 1,
+   "reqd": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nSent to customer\nApproved\nChanges requested\nCancelled",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "change_form_date",
+   "fieldtype": "Date",
+   "label": "Change Form Date"
+  },
+  {
+   "fieldname": "change_requested_by",
+   "fieldtype": "Data",
+   "label": "Change Requested By"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Sales Order",
+   "options": "Sales Order",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cad_pack",
+   "fieldtype": "Link",
+   "label": "CAD Pack",
+   "options": "CAD Pack",
+   "reqd": 1
+  },
+  {
+   "fieldname": "works_order_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Works Order No.",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Construction Change Order",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_section",
+   "fieldtype": "Section Break",
+   "label": "Customer"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_company_name",
+   "fieldtype": "Data",
+   "label": "Company Name"
+  },
+  {
+   "fieldname": "column_break_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "customer_location",
+   "fieldtype": "Data",
+   "label": "Customer Location"
+  },
+  {
+   "fieldname": "customer_tel",
+   "fieldtype": "Data",
+   "label": "Customer Tel"
+  },
+  {
+   "description": "The change order and its link go here. This address is also what the customer signs in with.",
+   "fieldname": "customer_email",
+   "fieldtype": "Data",
+   "label": "Customer Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "overview_section",
+   "fieldtype": "Section Break",
+   "label": "Change Request Overview"
+  },
+  {
+   "fieldname": "description_of_changes",
+   "fieldtype": "Text Editor",
+   "label": "Description of Changes",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reason_for_change",
+   "fieldtype": "Small Text",
+   "label": "Reason for Change"
+  },
+  {
+   "fieldname": "supporting_documents",
+   "fieldtype": "Table",
+   "label": "Supporting Documents",
+   "options": "Change Order Document"
+  },
+  {
+   "fieldname": "components",
+   "fieldtype": "Table",
+   "label": "Components Changed",
+   "options": "Change Order Component"
+  },
+  {
+   "fieldname": "additional_information",
+   "fieldtype": "Small Text",
+   "label": "Additional Information"
+  },
+  {
+   "description": "Before VAT. Use a negative figure for a reduction.",
+   "fieldname": "price_section",
+   "fieldtype": "Section Break",
+   "label": "Change in Contract Price"
+  },
+  {
+   "fieldname": "price_change",
+   "fieldtype": "Currency",
+   "label": "Price Change (before VAT)",
+   "options": "currency",
+   "precision": "2"
+  },
+  {
+   "default": "0",
+   "fieldname": "original_price",
+   "fieldtype": "Currency",
+   "label": "Original Price",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "previous_price_changes",
+   "fieldtype": "Currency",
+   "label": "Net Change of Earlier Change Orders",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_price",
+   "fieldtype": "Currency",
+   "label": "Total Price With Approved Changes",
+   "options": "currency",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_c",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "time_change_days",
+   "fieldtype": "Int",
+   "label": "Time Change (days)"
+  },
+  {
+   "default": "0",
+   "fieldname": "original_time_days",
+   "fieldtype": "Int",
+   "label": "Original Time (days)",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "previous_time_changes_days",
+   "fieldtype": "Int",
+   "label": "Net Change of Earlier Change Orders (days)",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_time_days",
+   "fieldtype": "Int",
+   "label": "Total Time With Approved Changes (days)",
+   "read_only": 1
+  },
+  {
+   "description": "Filled in by the customer through the portal.",
+   "fieldname": "response_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Response"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "customer_notes",
+   "fieldtype": "Small Text",
+   "label": "Customer Notes",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "agreed_by",
+   "fieldtype": "Data",
+   "label": "Agreed By",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_d",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "signature",
+   "fieldtype": "Signature",
+   "label": "Signature",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "date_signed",
+   "fieldtype": "Date",
+   "label": "Date Signed",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "after_approval_section",
+   "fieldtype": "Section Break",
+   "label": "After Approval"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Set when the customer approves.",
+   "fieldname": "sales_order_line",
+   "fieldtype": "Select",
+   "label": "Sales Order Line",
+   "no_copy": 1,
+   "options": "\nAdded\nNo price change\nInvoice separately\nFailed",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "new_cad_pack",
+   "fieldtype": "Link",
+   "label": "New CAD Pack Version",
+   "no_copy": 1,
+   "options": "CAD Pack",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_e",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "new_drawing_confirmation",
+   "fieldtype": "Link",
+   "label": "New Drawing Confirmation",
+   "no_copy": 1,
+   "options": "Drawing Confirmation",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "depends_on": "approval_problem",
+   "fieldname": "approval_problem",
+   "fieldtype": "Small Text",
+   "label": "Approval Problem",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-07 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Fabrication Works",
+ "name": "Construction Change Order",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "customer_name",
+ "track_changes": 1
+}

@@ -2,7 +2,7 @@ import frappe
 from frappe import _
 
 from fabrication_works.fabrication_works.doctype.drawing_confirmation.drawing_confirmation import SENT
-from fabrication_works.portal import get_confirmation
+from fabrication_works.portal import change_orders_for, get_confirmation
 
 no_cache = 1
 
@@ -23,4 +23,6 @@ def get_context(context):
 	context.introduction = (settings.introduction or "").replace("{company}", frappe.utils.escape_html(context.doc.company or ""))
 	context.closing = settings.closing or ""
 	context.can_respond = context.doc.status == SENT
+	context.respond_url = "/api/method/fabrication_works.portal.respond"
+	context.change_orders = change_orders_for(context.doc.sales_order)
 	context.title = _("Drawing confirmation")

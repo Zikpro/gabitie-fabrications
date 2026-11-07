@@ -15,3 +15,7 @@
 | F11 | Customer | Ask for changes | Open link, add a note, Request changes | Changes requested; note kept |
 | F12 | Customer | Be refused | Tick some points and Approve; or open another customer's link | A sentence saying what to do; no data shown |
 | F13 | Office | Revise after changes | Revise on the confirmation, update CAD Pack, submit, attach new PDF, send | New version of both with the same Works Order No. |
+| F14 | Office | Raise a change | Create Change Order from the Sales Order, describe it, enter price and days, Send | Original, earlier and total figures worked out; customer emailed |
+| F15 | Customer | Approve a change | Open link, sign in, read figures, name, sign, Approve | Line on the Sales Order; new draft CAD Pack version; new draft Drawing Confirmation if there was one |
+| F16 | Office | Reduce the price | Change Order with a negative price, approved | Negative line, qty 1; net total falls |
+| F17 | Office | Follow-up step fails | Approval with a line refused | Approval stands; reason shown; Retry adds the line once |

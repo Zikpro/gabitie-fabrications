@@ -29,60 +29,15 @@
 		<textarea class="form-control" id="dc-notes" rows="3"{% if not can_respond %} disabled{% endif %}>{{ (doc.customer_notes or "")|e }}</textarea>
 	</div>
 	{% if can_respond %}
-	<div class="form-group">
-		<label for="dc-agreed">Agreed by (your name)</label>
-		<input class="form-control" id="dc-agreed" type="text" autocomplete="name">
-	</div>
-	<div class="form-group">
-		<label for="dc-signature">Signature</label>
-		<div><canvas id="dc-signature" width="480" height="150" style="border:1px solid #999; max-width:100%; touch-action:none" aria-label="Sign here"></canvas></div>
-		<button type="button" class="btn btn-link btn-sm p-0" id="dc-clear">Clear signature</button>
-	</div>
 	<p>To approve, tick every point, enter your name and sign. To ask for changes, say what needs to change in Notes.</p>
-	<div role="alert" id="dc-message" class="text-danger mb-2"></div>
-	<button type="button" class="btn btn-primary" id="dc-approve">Approve</button>
-	<button type="button" class="btn btn-secondary" id="dc-changes">Request changes</button>
+	{% include "fabrication_works/templates/includes/portal_response.html" %}
 	{% else %}
 	{% if doc.agreed_by %}<p>Agreed by {{ doc.agreed_by|e }}{% if doc.date_signed %} on {{ frappe.utils.formatdate(doc.date_signed) }}{% endif %}.</p>{% endif %}
 	{% endif %}
 </form>
-{% if can_respond %}
-<script>
-(function () {
-	const canvas = document.getElementById("dc-signature");
-	const pen = canvas.getContext("2d");
-	let drawing = false, signed = false;
-	const spot = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height]; };
-	canvas.addEventListener("pointerdown", (e) => { drawing = true; signed = true; pen.beginPath(); pen.moveTo(...spot(e)); canvas.setPointerCapture(e.pointerId); });
-	canvas.addEventListener("pointermove", (e) => { if (drawing) { pen.lineTo(...spot(e)); pen.stroke(); } });
-	canvas.addEventListener("pointerup", () => { drawing = false; });
-	document.getElementById("dc-clear").addEventListener("click", () => { pen.clearRect(0, 0, canvas.width, canvas.height); signed = false; });
-	const message = document.getElementById("dc-message");
-	async function send(action) {
-		message.textContent = "";
-		const body = new URLSearchParams({
-			name: {{ doc.name|tojson }},
-			action,
-			confirmed: JSON.stringify([...document.querySelectorAll(".dc-point:checked")].map((box) => box.value)),
-			notes: document.getElementById("dc-notes").value,
-			agreed_by: document.getElementById("dc-agreed").value,
-			signature: signed ? canvas.toDataURL("image/png") : "",
-		});
-		const response = await fetch("/api/method/fabrication_works.portal.respond", {
-			method: "POST",
-			headers: { "X-Frappe-CSRF-Token": {{ frappe.session.csrf_token|tojson }}, Accept: "application/json" },
-			body,
-		});
-		if (response.ok) { window.location.reload(); return; }
-		const data = await response.json().catch(() => ({}));
-		let text = "Your response could not be saved. Please try again.";
-		try { text = JSON.parse(JSON.parse(data._server_messages)[0]).message; } catch (e) { /* keep the general message */ }
-		message.textContent = text;
-	}
-	document.getElementById("dc-approve").addEventListener("click", () => send("approve"));
-	document.getElementById("dc-changes").addEventListener("click", () => send("changes"));
-})();
-</script>
+{% if change_orders %}
+<h2 class="mt-4">Change orders for this order</h2>
+<ul>{% for row in change_orders %}<li><a href="/change-order/{{ row.name|e }}">{{ row.name|e }}</a>: {{ row.status|e }}</li>{% endfor %}</ul>
 {% endif %}
 {% endif %}
 {% endblock %}

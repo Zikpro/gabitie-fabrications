@@ -1,0 +1,48 @@
+<div class="form-group">
+	<label for="dc-agreed">Agreed by (your name)</label>
+	<input class="form-control" id="dc-agreed" type="text" autocomplete="name">
+</div>
+<div class="form-group">
+	<label for="dc-signature">Signature</label>
+	<div><canvas id="dc-signature" width="480" height="150" style="border:1px solid #999; max-width:100%; touch-action:none" aria-label="Sign here"></canvas></div>
+	<button type="button" class="btn btn-link btn-sm p-0" id="dc-clear">Clear signature</button>
+</div>
+<div role="alert" id="dc-message" class="text-danger mb-2"></div>
+<button type="button" class="btn btn-primary" id="dc-approve">Approve</button>
+<button type="button" class="btn btn-secondary" id="dc-changes">Request changes</button>
+<script>
+(function () {
+	const canvas = document.getElementById("dc-signature");
+	const pen = canvas.getContext("2d");
+	let drawing = false, signed = false;
+	const spot = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height]; };
+	canvas.addEventListener("pointerdown", (e) => { drawing = true; signed = true; pen.beginPath(); pen.moveTo(...spot(e)); canvas.setPointerCapture(e.pointerId); });
+	canvas.addEventListener("pointermove", (e) => { if (drawing) { pen.lineTo(...spot(e)); pen.stroke(); } });
+	canvas.addEventListener("pointerup", () => { drawing = false; });
+	document.getElementById("dc-clear").addEventListener("click", () => { pen.clearRect(0, 0, canvas.width, canvas.height); signed = false; });
+	const message = document.getElementById("dc-message");
+	async function send(action) {
+		message.textContent = "";
+		const body = new URLSearchParams({
+			name: {{ doc.name|tojson }},
+			action,
+			confirmed: JSON.stringify([...document.querySelectorAll(".dc-point:checked")].map((box) => box.value)),
+			notes: document.getElementById("dc-notes").value,
+			agreed_by: document.getElementById("dc-agreed").value,
+			signature: signed ? canvas.toDataURL("image/png") : "",
+		});
+		const response = await fetch({{ respond_url|tojson }}, {
+			method: "POST",
+			headers: { "X-Frappe-CSRF-Token": {{ frappe.session.csrf_token|tojson }}, Accept: "application/json" },
+			body,
+		});
+		if (response.ok) { window.location.reload(); return; }
+		const data = await response.json().catch(() => ({}));
+		let text = "Your response could not be saved. Please try again.";
+		try { text = JSON.parse(JSON.parse(data._server_messages)[0]).message; } catch (e) { /* keep the general message */ }
+		message.textContent = text;
+	}
+	document.getElementById("dc-approve").addEventListener("click", () => send("approve"));
+	document.getElementById("dc-changes").addEventListener("click", () => send("changes"));
+})();
+</script>
