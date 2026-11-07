@@ -19,3 +19,6 @@
 | F15 | Customer | Approve a change | Open link, sign in, read figures, name, sign, Approve | Line on the Sales Order; new draft CAD Pack version; new draft Drawing Confirmation if there was one |
 | F16 | Office | Reduce the price | Change Order with a negative price, approved | Negative line, qty 1; net total falls |
 | F17 | Office | Follow-up step fails | Approval with a line refused | Approval stands; reason shown; Retry adds the line once |
+| F18 | Office | Add a new option without a developer | Open Stringer Type, Balustrade Type, Tread Type, Stringer Design or Finish; New; name it (for a Finish, tick Needs Powdercoat Colour if it does); save; pick it on a CAD Pack | Offered at once on the CAD Pack (and Quotation/Sales Order for Finish); colour asked only when ticked |
+| F19 | Office | Retire an option | Untick Enabled on the entry | No longer offered; documents that use it keep it |
+| F20 | Office | Print In-house Notes for the workshop | Tick Show In-house Notes on CAD Pack Prints in Drawing Confirmation Settings; print a CAD Pack | In-house Notes on both prints; off again by unticking |
