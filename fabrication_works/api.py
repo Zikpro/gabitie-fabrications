@@ -105,6 +105,19 @@ def address_phone(order):
 	return frappe.db.get_value("Address", name, "phone") if name else None
 
 
+def category_drawing_requirement(category):
+	"""The category's proposed drawing requirement, or None; staff can change it on the pack."""
+	if not category or not frappe.get_meta(ITEM_CATEGORY).has_field("default_drawing_requirement"):
+		return None
+	return frappe.db.get_value(ITEM_CATEGORY, category, "default_drawing_requirement") or None
+
+
+@frappe.whitelist()
+def drawing_requirement_for(category: str):
+	frappe.has_permission("CAD Pack", "create", throw=True)
+	return category_drawing_requirement(category)
+
+
 def fill_pack(order):
 	"""An order made before this app was installed holds no specification, so its Quotation fills the gaps."""
 	quotation = quotation_of(order)
@@ -140,6 +153,7 @@ def fill_pack(order):
 	pack.finish_needs_colour = frappe.db.get_value("Finish", pack.finish, "needs_powdercoat_colour") if pack.finish else 0
 	if frappe.db.exists("DocType", ITEM_CATEGORY):
 		pack.item_category = value("custom_item_category")
+		pack.drawing_requirement = category_drawing_requirement(pack.item_category)
 	for fieldname, (_label, source) in SPECIFICATION.items():
 		target = PACK_FIELD.get(fieldname, fieldname)
 		found = value(fieldname, source)

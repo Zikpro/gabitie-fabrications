@@ -7,6 +7,8 @@ from fabrication_works.dimensions import add_help
 
 MODULE = "Fabrication Works"
 ITEM_CATEGORY = "Item Category - Enquiry"
+# The same choices as CAD Pack.drawing_requirement (a test keeps them equal).
+DRAWING_REQUIREMENTS = "\nCustomer drawings + sign-off\nProduction drawings only\nCAD already done"
 STAIRCASE_ROW = "Staircase Run"
 DEFAULT_ELEMENTS = ("Treads / Decking", "Balustrade", "Handrail", "Landing", "Stringer", "Finish", "Other")
 
@@ -158,6 +160,15 @@ def add_site_dependent_fields():
 				"fieldtype": "Int",
 				"non_negative": 1,
 				"insert_after": "default_fabrication_working_days",
+				"module": MODULE,
+			},
+			{
+				"fieldname": "default_drawing_requirement",
+				"label": "Default Drawing Requirement",
+				"fieldtype": "Select",
+				"options": DRAWING_REQUIREMENTS,
+				"insert_after": "default_finishing_working_days",
+				"description": "Proposed on each new CAD Pack of this category; it can be changed on the pack.",
 				"module": MODULE,
 			},
 		]

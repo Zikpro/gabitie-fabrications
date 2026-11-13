@@ -9,4 +9,13 @@ frappe.ui.form.on("CAD Pack", {
 			frm.set_value("dispatch_date", frm.doc.worked_out_dispatch_date);
 		}
 	},
+	item_category(frm) {
+		// Choosing a category proposes its drawing requirement; a value staff already chose is kept.
+		if (!frm.doc.item_category || frm.doc.drawing_requirement || frm.doc.docstatus !== 0) return;
+		frappe.call({
+			method: "fabrication_works.api.drawing_requirement_for",
+			args: { category: frm.doc.item_category },
+			callback: ({ message }) => message && frm.set_value("drawing_requirement", message),
+		});
+	},
 });

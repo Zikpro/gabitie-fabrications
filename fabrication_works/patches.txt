@@ -8,3 +8,4 @@ fabrication_works.patches.portal_menu_and_email_help
 fabrication_works.patches.keep_worked_out_dispatch_date
 fabrication_works.patches.seed_option_lists
 fabrication_works.patches.staircase_dimensions_figures_only
+fabrication_works.patches.category_drawing_requirement
