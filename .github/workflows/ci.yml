@@ -1,0 +1,140 @@
+name: Fabrication Works CI
+
+# The same gate as smoke/gate.sh, on a fresh site, for every push and pull request:
+# lint, then the full server suite on Frappe and ERPNext version 15 (what the client runs).
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  FRAPPE_BRANCH: "version-15"
+  APP_NAME: "fabrication_works"
+  # HOME is not in the Actions env context, so the bench path is spelled out.
+  BENCH_PATH: "/home/runner/frappe-bench"
+
+jobs:
+  lint:
+    name: Lint (Ruff, the gate's rules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff==0.14.10
+      - run: ruff check --select F,E9,B --ignore B017 fabrication_works/ --output-format=github
+
+  tests:
+    name: Server tests (fresh site, shaped like the client's)
+    runs-on: ubuntu-latest
+    needs: [lint]
+    timeout-minutes: 60
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=2s --health-retries=20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=2s --health-retries=10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: app_src
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 18
+      - name: System deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends mariadb-client libmariadb-dev wkhtmltopdf
+      - name: Install bench
+        run: pip install frappe-bench
+      - name: Init bench
+        run: |
+          bench init --skip-redis-config-generation --skip-assets \
+            --python "$(which python)" --frappe-branch "${FRAPPE_BRANCH}" "${BENCH_PATH}"
+      - name: Point bench at the service containers
+        working-directory: ${{ env.BENCH_PATH }}
+        run: |
+          bench set-config -g db_host 127.0.0.1
+          bench set-config -g db_port 3306
+          bench set-config -g redis_cache    redis://127.0.0.1:6379
+          bench set-config -g redis_queue    redis://127.0.0.1:6379
+          bench set-config -g redis_socketio redis://127.0.0.1:6379
+      - name: Fetch erpnext (before our app is in apps/)
+        working-directory: ${{ env.BENCH_PATH }}
+        run: bench get-app --branch "${FRAPPE_BRANCH}" erpnext
+      - name: Add our app from the checkout
+        working-directory: ${{ env.BENCH_PATH }}
+        run: |
+          cp -r "${GITHUB_WORKSPACE}/app_src" "apps/${APP_NAME}"
+          bench pip install -e "apps/${APP_NAME}"
+          APPS_TXT="sites/apps.txt"
+          touch "${APPS_TXT}"
+          if [ -s "${APPS_TXT}" ] && [ -n "$(tail -c1 "${APPS_TXT}")" ]; then echo >> "${APPS_TXT}"; fi
+          grep -qxF "${APP_NAME}" "${APPS_TXT}" || echo "${APP_NAME}" >> "${APPS_TXT}"
+      - name: Create the site, shape it like the client's, then install
+        working-directory: ${{ env.BENCH_PATH }}
+        run: |
+          bench new-site test_site --db-root-password root --admin-password admin --no-mariadb-socket
+          bench --site test_site install-app erpnext
+          # The client's own fields and DocTypes the app builds on, as before our install.
+          (cd sites && ../env/bin/python "../apps/${APP_NAME}/smoke/shape_site.py" test_site)
+          bench --site test_site install-app "${APP_NAME}"
+          bench --site test_site set-config allow_tests true
+      - name: Run tests
+        working-directory: ${{ env.BENCH_PATH }}
+        run: |
+          set -o pipefail
+          bench --site test_site run-tests --app "${APP_NAME}" 2>&1 | tee /tmp/tests.log
+      - name: The runner's own verdict (bench can exit 0 with failures)
+        run: |
+          grep -q "Testing is disabled" /tmp/tests.log && { echo "::error::testing disabled"; exit 1; }
+          grep -qE "^Ran [1-9][0-9]* test" /tmp/tests.log || { echo "::error::no tests ran"; exit 1; }
+          grep -qE "^FAILED \(" /tmp/tests.log && { echo "::error::test failures"; exit 1; }
+          grep -qE "^OK( |$)" /tmp/tests.log || { echo "::error::no OK verdict"; exit 1; }
+          grep -E "^Ran " /tmp/tests.log
+      - name: Name the failing tests
+        if: failure()
+        shell: python
+        run: |
+          import re
+          try:
+              raw = open("/tmp/tests.log", errors="ignore").read()
+          except OSError:
+              print("::error::the test step produced no output: it died before running tests")
+              raise SystemExit(0)
+          plain = re.sub(r"\x1b\[[0-9;]*m", "", raw)
+          failures = re.findall(r"^(FAIL|ERROR): (\S+)", plain, re.M)
+          for kind, name in failures[:20]:
+              print(f"::error title={kind}::{name}")
+          if not failures:
+              for line in [l for l in plain.strip().splitlines() if l.strip()][-5:]:
+                  print(f"::error::{line[:400]}")
+      - name: Show logs on failure
+        if: failure()
+        working-directory: ${{ env.BENCH_PATH }}
+        run: for f in logs/*.log; do echo "== $f"; tail -100 "$f"; done || true
