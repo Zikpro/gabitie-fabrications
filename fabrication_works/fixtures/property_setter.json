@@ -1,10 +1,10 @@
 [
  {
   "doctype": "Property Setter",
-  "name": "Sales Order-custom_tprod-hidden",
+  "name": "Sales Order-custom_finish-hidden",
   "doc_type": "Sales Order",
   "doctype_or_field": "DocField",
-  "field_name": "custom_tprod",
+  "field_name": "custom_finish",
   "property": "hidden",
   "property_type": "Check",
   "value": "1",

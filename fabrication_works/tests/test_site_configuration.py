@@ -49,7 +49,22 @@ class TestSiteConfiguration(FrappeTestCase):
 				with open(path, errors="ignore") as handle:
 					self.assertNotIn("gab" + "itie", handle.read().lower(), path)
 
-	def test_tprod_tab_is_hidden_and_its_data_kept(self):
+	def test_tprod_tab_shows_and_only_its_old_finish_is_hidden(self):
+		# Jodie 13 Nov 2026: TPROD stays in use until the production app goes live.
 		with open(app_path("fixtures", "property_setter.json")) as handle:
 			rows = json.load(handle)
-		self.assertEqual([(r["field_name"], r["property"], r["value"]) for r in rows], [("custom_tprod", "hidden", "1")])
+		self.assertEqual([(r["field_name"], r["property"], r["value"]) for r in rows], [("custom_finish", "hidden", "1")])
+
+	def test_the_patch_shows_tprod_again_on_a_site_that_hid_it(self):
+		from fabrication_works.patches import show_tprod_hide_old_finish
+
+		self.assertTrue(frappe.get_meta("Sales Order").has_field("custom_tprod"), "the test site needs the TPROD tab")
+		frappe.make_property_setter(
+			{"doctype": "Sales Order", "fieldname": "custom_tprod", "property": "hidden", "value": "1", "property_type": "Check"},
+			validate_fields_for_doctype=False,
+		)
+		show_tprod_hide_old_finish.execute()
+		show_tprod_hide_old_finish.execute()
+		self.assertFalse(frappe.db.exists("Property Setter", "Sales Order-custom_tprod-hidden"))
+		self.assertFalse(frappe.get_meta("Sales Order").get_field("custom_tprod").hidden)
+		self.assertTrue(frappe.get_meta("Sales Order").get_field("custom_finish").hidden)
