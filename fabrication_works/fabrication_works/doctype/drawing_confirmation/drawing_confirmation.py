@@ -180,6 +180,13 @@ def revise(name: str):
 	frappe.has_permission("CAD Pack", "amend", throw=True)
 	if current.status != CHANGES:
 		frappe.throw(_("Only a confirmation with changes requested can be revised. {0} is {1}.").format(name, current.status))
+	from fabrication_works.fabrication_works.doctype.construction_change_order.construction_change_order import open_change_for
+
+	change = open_change_for(name)
+	if change:
+		frappe.throw(
+			_("Change Order {0} records these changes. Approving it creates the new CAD Pack and confirmation, so Revise is not needed.").format(change)
+		)
 	return revise_confirmation(current).name
 
 

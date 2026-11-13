@@ -15,6 +15,7 @@
   "column_break_a",
   "sales_order",
   "cad_pack",
+  "drawing_confirmation",
   "works_order_no",
   "amended_from",
   "customer_section",
@@ -122,6 +123,15 @@
    "label": "CAD Pack",
    "options": "CAD Pack",
    "reqd": 1
+  },
+  {
+   "fieldname": "drawing_confirmation",
+   "fieldtype": "Link",
+   "label": "Raised from Drawing Confirmation",
+   "options": "Drawing Confirmation",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The customer's requested changes at drawing sign-off that this Change Order records."
   },
   {
    "fieldname": "works_order_no",
@@ -380,7 +390,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-07 20:00:00.000000",
+ "modified": "2026-11-14 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "Construction Change Order",

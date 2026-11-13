@@ -9,9 +9,16 @@ frappe.ui.form.on("Drawing Confirmation", {
 			});
 		}
 		if (frm.doc.docstatus === 1 && frm.doc.status === "Changes requested") {
+			// EN 1090: a change to the specification is recorded on a Change Order; Revise is for drawing corrections.
+			frm.add_custom_button(__("Raise Change Order"), () => {
+				frappe.model.open_mapped_doc({
+					method: "fabrication_works.fabrication_works.doctype.construction_change_order.construction_change_order.make_from_confirmation",
+					frm,
+				});
+			});
 			frm.add_custom_button(__("Revise"), () => {
 				frappe.confirm(
-					__("This cancels this confirmation and its CAD Pack, and creates a new version of each. Continue?"),
+					__("Use Revise only to correct the drawings when the specification is unchanged. If the customer is changing the specification, use Raise Change Order instead. Revise cancels this confirmation and its CAD Pack, and creates a new version of each. Continue?"),
 					() =>
 						frappe
 							.call("fabrication_works.fabrication_works.doctype.drawing_confirmation.drawing_confirmation.revise", { name: frm.doc.name })

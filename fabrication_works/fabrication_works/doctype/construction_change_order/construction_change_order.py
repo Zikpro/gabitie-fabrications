@@ -256,6 +256,43 @@ def make_from_order(source_name: str):
 	return doc
 
 
+def open_change_for(confirmation):
+	"""A Change Order raised from this confirmation that is still in progress, or None."""
+	return frappe.db.get_value(
+		"Construction Change Order",
+		{"drawing_confirmation": confirmation, "docstatus": ("<", 2), "status": ("not in", (APPROVED, CANCELLED))},
+	)
+
+
+@frappe.whitelist()
+def make_from_confirmation(source_name: str):
+	"""EN 1090: a customer's change to the specification at sign-off is recorded as a Change Order.
+	A new, unsaved Change Order for that order, carrying the customer's note."""
+	confirmation = frappe.get_doc("Drawing Confirmation", source_name)
+	confirmation.check_permission("read")
+	if confirmation.docstatus != 1 or confirmation.status != CHANGES:
+		frappe.throw(
+			_("A Change Order is raised from a confirmation with changes requested. {0} is {1}.").format(
+				confirmation.name, confirmation.status
+			)
+		)
+	existing = open_change_for(confirmation.name)
+	if existing:
+		frappe.throw(_("Change Order {0} is already open for these changes.").format(existing))
+	doc = make_from_order(confirmation.sales_order)
+	notes = strip_html(confirmation.customer_notes or "").strip()
+	doc.update(
+		{
+			"drawing_confirmation": confirmation.name,
+			"change_form_date": nowdate(),
+			"change_requested_by": confirmation.customer_name,
+			"description_of_changes": "<p>{}</p>".format(frappe.utils.escape_html(notes)) if notes else None,
+			"reason_for_change": _("Customer requested changes at drawing sign-off ({0}).").format(confirmation.name),
+		}
+	)
+	return doc
+
+
 @frappe.whitelist()
 def retry_approval_steps(name: str):
 	"""For staff, once the reason in Approval Problem is put right."""
