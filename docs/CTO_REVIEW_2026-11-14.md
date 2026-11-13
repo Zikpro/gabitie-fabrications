@@ -36,6 +36,7 @@ not features: it is proof in the two places that matter next, **with Jodie's app
 | G11 | Performance not measured | Quotation loads 16 client scripts (344 KB, 4–7 s to settle). Volumes are small (thousands of records), so no index risk, but no timing evidence exists (caps dimensions 6/7 at 3) | Time list views and the Quotation open on live-sized data during G4; merges (deferred by Jodie) are the real fix | us |
 | G12 | Copy and live health | `1040 Too many connections` three times on the copy (CONN-1); one early-expired sign-in link (LINK-1) | Watch during UAT; check live's plan has headroom | us |
 | G13 | Staff entry points | No workspace (NAV-1): staff reach CAD Packs, confirmations and Change Orders through Create buttons and search. Jodie's app has a Production workspace | Add our three lists to a workspace (front-end, no code), or to hers | Jodie / Kamran |
+| G15 | No user guide or training yet | Plan phase 8 promises a short user guide and training at go-live; none exists. The flow diagram and the acceptance-testing script are not a guide | A short guide per role (Office, Sales, CAD) and a customer one-pager for the sign-in and sign-off pages; a training session with Jodie before go-live | us, Kamran to schedule training |
 | G14 | Site shell accessibility | Portal pages fail axe on the site's navbar logo alt text and footer contrast (A11Y-1), not our pages | Website Settings, front end | Jodie |
 
 ## 3. Documents
@@ -48,7 +49,7 @@ not features: it is proof in the two places that matter next, **with Jodie's app
 | Site Scripts Review | **v1.1**: decisions and status table on top; TAPE corrected (autoincrement form, nothing broken) |
 | Project Notes | **v1.1**: only open questions, renumbered; new inputs (drawing requirements, Holiday List 2027-28, Google key, TAPE) |
 | Flow Diagram | v1.1 (14 Nov), current |
-| Plan v1.3, Requirements v1.3 | Left as sent: pre-build documents. Superseded points are recorded in the report's A8 and the Field List section 9 |
+| Plan, Requirements | **v1.4** each (14 Nov, after Kamran asked that every file be current): superseded points reworded to the decisions in force, with a dated changes table (Plan section 7, Requirements section 9). v1.3 recycled |
 
 ## 4. Remaining tasks
 
