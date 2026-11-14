@@ -7,6 +7,7 @@
    "assembly": "Check",
    "balustrade_type": "Link",
    "bottom_connection": "Data",
+   "change_order_days": "Int",
    "circa_weight_kg": "Float",
    "collection_delivery": "Data",
    "company": "Link",

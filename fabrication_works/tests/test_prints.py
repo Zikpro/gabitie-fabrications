@@ -60,8 +60,17 @@ class TestPrints(FrappeTestCase):
 
 	def test_wording_not_codes_and_clean_numbers(self):
 		html = self.render(self.pack(), "CAD Pack Staircase")
-		for text in ("Extended", "Both", "Forward", "Classic Spindle", "4.5mm Durbar"):
+		for text in ("Extended", "Both", "Forward", "4.5mm Durbar"):
 			self.assertIn(text, html)
+
+	def test_each_run_prints_the_staircases_balustrade(self):
+		"""JV-2 (Jodie 14 Nov 2026): WO-80020687 printed the run's Classic Spindle under Balustrade Type Glass."""
+		for name in ("Glass", "Classic Spindle"):
+			if not frappe.db.exists("Balustrade Type", name):
+				frappe.get_doc({"doctype": "Balustrade Type", "balustrade_type_name": name}).insert()
+		html = self.render(self.pack(balustrade_type="Glass"), "CAD Pack Staircase")
+		self.assertIn('<td class="field-name">Handrail / Balustrade</td><td>Glass</td>', html)
+		self.assertNotIn("Classic Spindle", html)
 		# Kamran 14 Nov 2026: measurements show the thousands separator, and only the decimals they have.
 		self.assertIn(">2,830.5<", html)
 		self.assertIn(">187.5<", html)

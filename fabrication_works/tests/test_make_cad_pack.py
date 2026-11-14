@@ -21,7 +21,14 @@ class TestMakeCADPack(FrappeTestCase):
 
 	def order(self, submit=True, **values):
 		builder = TestCarry()
-		quotation = builder.quotation(
+		values = {**self.default_values(), **values}
+		quotation = builder.quotation(**values)
+		quotation.submit()
+		return self.finish_order(quotation, submit)
+
+	@staticmethod
+	def default_values():
+		return dict(
 			finish="Powdercoated",
 			powdercoat_colour="RAL 7016",
 			fabrication_working_days=25,
@@ -37,9 +44,9 @@ class TestMakeCADPack(FrappeTestCase):
 				{"staircase_type": "Run", "staircase_spec_name": "Run 2", "quantity": "1"},
 				{"staircase_type": "Landing", "staircase_spec_name": "Top Landing", "landing_width_mm": "950", "landing_length_mm": "1200", "landing_height_mm": "3040", "landing_support": "4 posts with bracing"},
 			],
-			**values,
 		)
-		quotation.submit()
+
+	def finish_order(self, quotation, submit):
 		order = make_sales_order(quotation.name)
 		order.delivery_date = "2027-01-29"
 		order.transaction_date = "2026-11-02"
@@ -71,10 +78,49 @@ class TestMakeCADPack(FrappeTestCase):
 		self.assertEqual((len(pack.runs), len(pack.landings)), (2, 1))
 		run = pack.runs[0]
 		self.assertEqual((run.total_height_ftf_mm, run.total_going_mm, run.tread_going_mm, run.no_of_treads, run.staircase_pitch), (2830.5, 3500, 250, 14, 37.04))
-		self.assertEqual((run.handrail_balustrade, run.tread_type), ("Classic Spindle", "Extended"))
+		self.assertEqual(run.tread_type, "Extended")
 		self.assertEqual((run.bottom_tread_rise_mm, pack.landings[0].height_mm), (187.5, 3040))
 		self.assertEqual(pack.landings[0].width_mm, 950)
 		self.assertEqual(pack.landings[0].landing_posts, "4 posts with bracing")
+
+	def test_a_landing_is_placed_after_the_runs_before_it(self):
+		"""JV-1 (Jodie 14 Nov): Straight Run with Top Landing showed Position (after run) 0; it is after run 1."""
+		pack = make_cad_pack(self.order().name)
+		self.assertEqual(pack.landings[0].after_run, 2)
+		order = self.order(custom_staircase_items=[
+			{"staircase_type": "Landing", "staircase_spec_name": "Bottom Landing"},
+			{"staircase_type": "Run", "staircase_spec_name": "Run 1"},
+			{"staircase_type": "Landing", "staircase_spec_name": "Top Landing"},
+		])
+		self.assertEqual([row.after_run for row in make_cad_pack(order.name).landings], [0, 1])
+
+	def test_the_runs_handrail_design_fills_balustrade_type_once(self):
+		"""JV-2 (Jodie 14 Nov): one balustrade per staircase; the run rows and the print show it."""
+		if not frappe.db.exists("Balustrade Type", "Classic Spindle"):
+			frappe.get_doc({"doctype": "Balustrade Type", "balustrade_type_name": "Classic Spindle"}).insert()
+		pack = make_cad_pack(self.order().name)
+		self.assertEqual(pack.balustrade_type, "Classic Spindle")
+		self.assertEqual([run.handrail_balustrade for run in pack.runs], ["Classic Spindle", "Classic Spindle"])
+		pack.balustrade_type = "Glass" if frappe.db.exists("Balustrade Type", "Glass") else frappe.get_doc({"doctype": "Balustrade Type", "balustrade_type_name": "Glass"}).insert().name
+		pack.runs[0].handrail_balustrade = "Classic Spindle"
+		pack.insert()
+		self.assertEqual([run.handrail_balustrade for run in pack.runs], ["Glass", "Glass"])
+
+	def test_a_handrail_design_not_on_the_list_is_kept_in_extra_information(self):
+		frappe.db.delete("Balustrade Type", {"name": "Classic Spindle"})
+		pack = make_cad_pack(self.order().name)
+		self.assertFalse(pack.balustrade_type)
+		self.assertEqual([run.handrail_balustrade for run in pack.runs], [None, None])
+		self.assertIn("Classic Spindle", pack.extra_information)
+
+	def test_runs_with_different_handrail_designs_ask_for_one(self):
+		order = self.order(custom_staircase_items=[
+			{"staircase_type": "Run", "staircase_spec_name": "Run 1", "handrail_ddesign": "Glass"},
+			{"staircase_type": "Run", "staircase_spec_name": "Run 2", "handrail_ddesign": "Spindle"},
+		])
+		pack = make_cad_pack(order.name)
+		self.assertFalse(pack.balustrade_type)
+		self.assertIn("the runs say Glass, Spindle; choose one", pack.extra_information)
 
 	def test_a_real_order_with_many_long_lines_saves(self):
 		"""Found on the copy: seven item names joined were too long for Product, so the pack could not be saved."""

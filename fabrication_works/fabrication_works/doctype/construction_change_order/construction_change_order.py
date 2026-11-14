@@ -178,6 +178,7 @@ class ConstructionChangeOrder(Document):
 			return None, None
 		pack = frappe.get_doc("CAD Pack", pack_name)
 		if pack.docstatus == 0:
+			pack.save()  # JV-3: the draft's dispatch date takes in this approved time change
 			return pack.name, None
 		confirmation_name = frappe.db.get_value("Drawing Confirmation", {"cad_pack": pack.name, "docstatus": ("<", 2)})
 		confirmation = frappe.get_doc("Drawing Confirmation", confirmation_name) if confirmation_name else None

@@ -30,9 +30,16 @@ class CADPack(Document):
 			self.works_order_no = self.name
 		self.status = STATUS[self.docstatus]
 		self.one_live_pack_per_order()
+		self.set_run_balustrade()
+		self.change_order_days = approved_change_days(self.sales_order)
 		self.total_runs = len(self.get("runs") or [])
 		self.total_landings = len(self.get("landings") or [])
 		self.set_dates()
+
+	def set_run_balustrade(self):
+		"""JV-2: one balustrade per staircase; each run shows it, so the rows and the print cannot disagree."""
+		for run in self.get("runs") or []:
+			run.handrail_balustrade = self.balustrade_type
 
 	def one_live_pack_per_order(self):
 		if not self.sales_order:
@@ -46,6 +53,29 @@ class CADPack(Document):
 	def before_submit(self):
 		self.issue_date = nowdate()
 		self.status = STATUS[1]
+
+	def on_submit(self):
+		self.set_order_delivery_date()
+
+	def set_order_delivery_date(self):
+		"""JV-4 (Jodie 14 Nov): one date. The issued pack's dispatch date becomes the order's Delivery Date,
+		header and lines (both allowed after submit), with a comment on the order saying where it came from."""
+		if not (self.sales_order and self.dispatch_date):
+			return
+		order = frappe.get_doc("Sales Order", self.sales_order)
+		dispatch = getdate(self.dispatch_date)
+		if order.docstatus != 1 or dispatch < getdate(order.transaction_date):
+			return
+		changed = getdate(order.delivery_date) != dispatch
+		for row in order.items:
+			if getdate(row.delivery_date) != dispatch:
+				row.db_set("delivery_date", dispatch, update_modified=False)
+				changed = True
+		if changed:
+			order.db_set("delivery_date", dispatch)
+			order.add_comment(
+				"Info", _("Delivery Date set to {0}, the dispatch date of CAD Pack {1}.").format(frappe.format(dispatch, "Date"), self.name)
+			)
 
 	def before_cancel(self):
 		self.status = STATUS[2]
@@ -81,7 +111,8 @@ class CADPack(Document):
 			)
 		fabrication = workday(start, fabrication_days, holidays)
 		finishing = workday(fabrication, finishing_days, holidays)
-		dispatch = dispatch_day(finishing, holidays)
+		# JV-3: approved Change Order time moves the dispatch, never the quoted days themselves.
+		dispatch = dispatch_day(max(workday(finishing, cint(self.change_order_days), holidays), start), holidays)
 		if dispatch > last_covered:
 			frappe.throw(
 				_(
@@ -122,5 +153,20 @@ class CADPack(Document):
 			getdate(previous.order_date) == getdate(self.order_date)
 			and cint(previous.fabrication_working_days) == cint(self.fabrication_working_days)
 			and cint(previous.finishing_working_days) == cint(self.finishing_working_days)
+			and cint(previous.get("change_order_days")) == cint(self.change_order_days)
 			and previous.company == self.company
 		)
+
+
+def approved_change_days(sales_order):
+	"""Working days the customer has agreed to add (or take off) on approved Change Orders for this order."""
+	if not sales_order:
+		return 0
+	return sum(
+		cint(days)
+		for days in frappe.get_all(
+			"Construction Change Order",
+			filters={"sales_order": sales_order, "status": "Approved", "docstatus": 1},
+			pluck="time_change_days",
+		)
+	)

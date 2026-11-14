@@ -33,6 +33,7 @@
   "order_date",
   "fabrication_working_days",
   "finishing_working_days",
+  "change_order_days",
   "column_break_dates",
   "fabrication_completion_date",
   "finishing_completion_date",
@@ -254,6 +255,14 @@
    "fieldtype": "Int",
    "label": "Finishing Working Days",
    "non_negative": 1
+  },
+  {
+   "default": "0",
+   "description": "Working days added by approved Change Orders. They move the dispatch date; the quoted days above stay as quoted.",
+   "fieldname": "change_order_days",
+   "fieldtype": "Int",
+   "label": "Approved Change Order Days",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_dates",
@@ -543,7 +552,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-07 20:00:00.000000",
+ "modified": "2026-11-14 20:56:45.721906",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "CAD Pack",

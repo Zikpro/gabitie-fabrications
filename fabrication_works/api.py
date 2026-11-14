@@ -175,20 +175,24 @@ def fill_rows(pack, order, quotation, unlisted):
 	unclear = []
 	tread_type = listed("Tread Type", quotation.get("custom_tread_design1"), unlisted, _("Tread Type")) if quotation else None
 	rows = order.get("staircase_items") or (quotation.get("custom_staircase_items") if quotation else None) or []
+	designs = []
 	for source in rows:
 		label = source.get("staircase_spec_name") or source.get("staircase_type")
 		if source.get("staircase_type") == "Run":
+			design = (source.get("handrail_ddesign") or "").strip()
+			if design and design not in designs:
+				designs.append(design)
 			row = pack.append(
 				"runs",
 				{
-					"handrail_balustrade": source.get("handrail_ddesign"),
 					"tread_type": tread_type,
 					"handrails": "Both" if str(source.get("quantity")).strip() == "2" else None,
 				},
 			)
 			dimensions = RUN_DIMENSIONS
 		elif source.get("staircase_type") == "Landing":
-			row = pack.append("landings", {"landing_posts": source.get("landing_support")})
+			# In the quotation's order: a landing after the first run is "after run 1"; one before any run is 0.
+			row = pack.append("landings", {"after_run": len(pack.runs), "landing_posts": source.get("landing_support")})
 			dimensions = LANDING_DIMENSIONS
 		else:
 			continue
@@ -199,6 +203,13 @@ def fill_rows(pack, order, quotation, unlisted):
 				row.set(to_field, number)
 			elif value not in (None, ""):
 				unclear.append(f"{label}, {row.meta.get_label(to_field)}: {value}")
+	# JV-2: the balustrade is chosen once per staircase, so the runs' handrail design fills Balustrade Type.
+	if not pack.balustrade_type and designs:
+		if len(designs) == 1:
+			pack.balustrade_type = listed("Balustrade Type", designs[0], unlisted, pack.meta.get_label("balustrade_type"))
+		else:
+			unlisted.append(_("{0}: the runs say {1}; choose one").format(pack.meta.get_label("balustrade_type"), ", ".join(designs)))
+	pack.set_run_balustrade()
 	parts = []
 	if unclear:
 		parts.append(

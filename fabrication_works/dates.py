@@ -7,11 +7,12 @@ from datetime import date, timedelta
 
 
 def workday(start: date, days: int, holidays: set[date]) -> date:
-	"""The date `days` working days after `start`. Zero returns `start` unchanged, as WORKDAY does."""
+	"""The date `days` working days after `start` (before it when negative). Zero returns `start`, as WORKDAY does."""
 	current = start
-	remaining = days
+	step = 1 if days > 0 else -1
+	remaining = abs(days)
 	while remaining > 0:
-		current += timedelta(days=1)
+		current += timedelta(days=step)
 		if current.weekday() < 5 and current not in holidays:
 			remaining -= 1
 	return current

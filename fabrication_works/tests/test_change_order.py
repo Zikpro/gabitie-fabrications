@@ -455,3 +455,77 @@ class TestChangeOrder(FrappeTestCase):
 		frappe.set_user("Administrator")
 		frappe.db.set_value("Construction Change Order", doc.name, "reason_for_change", "<script>alert(1)</script>")
 		self.assertNotIn("<script>alert(1)</script>", frappe.get_print("Construction Change Order", doc.name))
+
+
+class TestApprovedTimeMovesDispatch(FrappeTestCase):
+	"""JV-3 and JV-4 (Jodie 14 Nov 2026). Oracle, hand-worked on the test Holiday List: order Mon 2 Nov 2026,
+	25 + 5 working days finish Mon 14 Dec, dispatch Fri 18 Dec. +5 days: 15-18 Dec, closure 21 Dec to 1 Jan,
+	Mon 4 Jan, so dispatch Fri 8 Jan 2027. -3 days: Wed 9 Dec, dispatch Fri 11 Dec."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		TestChangeOrder.setUpClass()
+
+	# the Change Order world, without running its tests again
+	world, change, approve = TestChangeOrder.world, TestChangeOrder.change, TestChangeOrder.approve
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		super().tearDown()
+
+	def test_an_approved_time_change_moves_the_new_versions_dispatch_date(self):
+		order, pack, _c = self.world()
+		self.assertEqual(getdate(pack.dispatch_date), getdate("2026-12-18"))
+		doc = self.change(order, price=0, days=5)
+		self.approve(doc)
+		new = frappe.get_doc("CAD Pack", doc.new_cad_pack)
+		self.assertEqual((new.fabrication_working_days, new.finishing_working_days, new.change_order_days), (25, 5, 5))
+		self.assertEqual(getdate(new.dispatch_date), getdate("2027-01-08"))
+
+	def test_the_next_change_order_does_not_count_the_time_twice(self):
+		order, _pack, _c = self.world()
+		first = self.change(order, price=0, days=5)
+		self.approve(first)
+		frappe.get_doc("CAD Pack", first.new_cad_pack).submit()
+		second = self.change(order, price=0, days=2, send=False)
+		self.assertEqual((second.original_time_days, second.previous_time_changes_days, second.total_time_days), (30, 5, 37))
+
+	def test_a_draft_pack_takes_the_approved_time_at_once(self):
+		order, pack, _c = self.world(submit_pack=False)
+		self.approve(self.change(order, price=0, days=5))
+		self.assertEqual(getdate(frappe.db.get_value("CAD Pack", pack.name, "dispatch_date")), getdate("2027-01-08"))
+
+	def test_time_taken_off_brings_the_dispatch_forward(self):
+		order, pack, _c = self.world(submit_pack=False)
+		self.approve(self.change(order, price=0, days=-3))
+		self.assertEqual(getdate(frappe.db.get_value("CAD Pack", pack.name, "dispatch_date")), getdate("2026-12-11"))
+
+	def test_a_change_not_yet_approved_does_not_move_the_dispatch(self):
+		order, pack, _c = self.world(submit_pack=False)
+		self.change(order, price=0, days=5)
+		pack.reload()
+		pack.save()
+		self.assertEqual((pack.change_order_days, getdate(pack.dispatch_date)), (0, getdate("2026-12-18")))
+
+	def test_issuing_the_pack_sets_the_orders_delivery_date(self):
+		order, pack, _c = self.world()
+		order.reload()
+		self.assertEqual(getdate(order.delivery_date), getdate("2026-12-18"))
+		self.assertEqual({getdate(row.delivery_date) for row in order.items}, {getdate("2026-12-18")})
+		comment = frappe.db.get_value("Comment", {"reference_doctype": "Sales Order", "reference_name": order.name, "comment_type": "Info"}, "content")
+		self.assertIn(pack.name, comment)
+
+	def test_issuing_the_revised_pack_moves_the_orders_delivery_date(self):
+		order, _pack, _c = self.world()
+		doc = self.change(order, price=0, days=5)
+		self.approve(doc)
+		self.assertEqual(getdate(frappe.db.get_value("Sales Order", order.name, "delivery_date")), getdate("2026-12-18"))
+		frappe.get_doc("CAD Pack", doc.new_cad_pack).submit()
+		order.reload()
+		self.assertEqual(getdate(order.delivery_date), getdate("2027-01-08"))
+		self.assertEqual({getdate(row.delivery_date) for row in order.items}, {getdate("2027-01-08")})
+
+	def test_a_draft_pack_leaves_the_orders_delivery_date(self):
+		order, _pack, _c = self.world(submit_pack=False)
+		self.assertEqual(getdate(frappe.db.get_value("Sales Order", order.name, "delivery_date")), getdate("2027-01-29"))
