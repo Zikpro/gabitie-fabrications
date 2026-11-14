@@ -1,4 +1,4 @@
-{% macro num(value) %}{% if value %}{{ "%g"|format(value) }}{% endif %}{% endmacro %}
+{% macro num(value) %}{% if value %}{{ cad_figure(value) }}{% endif %}{% endmacro %}
 {% macro yesno(value) %}{{ "Yes" if value else "No" }}{% endmacro %}
 {% macro styles() %}
 <style>

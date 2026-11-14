@@ -62,12 +62,20 @@ class TestPrints(FrappeTestCase):
 		html = self.render(self.pack(), "CAD Pack Staircase")
 		for text in ("Extended", "Both", "Forward", "Classic Spindle", "4.5mm Durbar"):
 			self.assertIn(text, html)
-		self.assertIn(">2830.5<", html)
+		# Kamran 14 Nov 2026: measurements show the thousands separator, and only the decimals they have.
+		self.assertIn(">2,830.5<", html)
 		self.assertIn(">187.5<", html)
 		self.assertIn(">250<", html)
 		self.assertIn(">14<", html)
+		self.assertIn("2,830 mm", html)
 		self.assertNotIn("250.0", html)
-		self.assertNotIn("2,830", html)
+		self.assertNotIn(">2830.5<", html)
+
+	def test_figures_keep_their_decimals_and_get_separators(self):
+		from fabrication_works.prints import cad_figure
+
+		for value, shown in ((2830, "2,830"), (2830.0, "2,830"), (188.67, "188.67"), (37.04, "37.04"), (900.5, "900.5"), (12345.678, "12,345.678"), (1234567, "1,234,567"), ("2830", "2,830"), (0, "0"), (None, ""), ("about 2830", "about 2830"), ("<b>", "&lt;b&gt;")):
+			self.assertEqual(cad_figure(value), shown, value)
 
 	def test_special_requirements_on_both_prints(self):
 		for print_format in ("CAD Pack Staircase", "CAD Pack Standard"):

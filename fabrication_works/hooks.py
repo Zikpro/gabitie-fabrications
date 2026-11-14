@@ -36,3 +36,6 @@ fixtures = [
 	{"dt": "Custom Field", "filters": [["module", "=", "Fabrication Works"], ["dt", "in", ["Quotation", "Sales Order", "Company"]]]},
 	{"dt": "Property Setter", "filters": [["module", "=", "Fabrication Works"]]},
 ]
+
+# Figures on the prints with the site's separators (Kamran 14 Nov 2026).
+jinja = {"methods": ["fabrication_works.prints.cad_figure"]}
