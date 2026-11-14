@@ -1,5 +1,12 @@
 frappe.ui.form.on("Sales Order", {
 	refresh(frm) {
+		// The Connections "+" for our documents runs the Create buttons below (filled from the order), and shows
+		// only where those buttons do: a submitted order of a company that issues CAD Packs.
+		frm.custom_make_buttons = Object.assign(frm.custom_make_buttons || {}, {
+			"CAD Pack": "CAD Pack",
+			"Drawing Confirmation": "Drawing Confirmation",
+			"Construction Change Order": "Change Order",
+		});
 		if (frm.doc.docstatus !== 1) return;
 		frappe.db.get_value("Company", frm.doc.company, "issues_cad_packs").then(({ message }) => {
 			if (!message || !message.issues_cad_packs) return;

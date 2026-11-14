@@ -37,3 +37,38 @@ def carry_from_quotation(doc, method=None):
 		for row in quotation.get("custom_staircase_items") or []:
 			values = {k: v for k, v in row.as_dict().items() if k not in ROW_FIELDS_NOT_COPIED and not k.startswith("__")}
 			doc.append("staircase_items", values)
+
+
+CAD_DOCUMENTS = ["CAD Pack", "Drawing Confirmation", "Construction Change Order"]
+
+
+def dashboard(data):
+	"""Jodie 14 Nov 2026: the CAD Pack (and its confirmations and change orders) in the Sales Order's Connections.
+	All three link to the order through their sales_order field, which is the dashboard's own fieldname."""
+	from frappe import _
+
+	transactions = data.setdefault("transactions", [])
+	if not any(set(CAD_DOCUMENTS) <= set(group.get("items") or []) for group in transactions):
+		transactions.append({"label": _("CAD Pack"), "items": list(CAD_DOCUMENTS)})
+	return data
+
+
+def quotation_dashboard(data):
+	"""The CAD Pack made from the Quotation's order, through the pack's Quotation field."""
+	from frappe import _
+
+	data.setdefault("non_standard_fieldnames", {})["CAD Pack"] = "quotation"
+	transactions = data.setdefault("transactions", [])
+	if not any("CAD Pack" in (group.get("items") or []) for group in transactions):
+		transactions.append({"label": _("CAD Pack"), "items": ["CAD Pack"]})
+	return data
+
+
+def customer_dashboard(data):
+	"""A customer's Drawing Confirmations and Change Orders (both link through their customer field)."""
+	from frappe import _
+
+	transactions = data.setdefault("transactions", [])
+	if not any("Drawing Confirmation" in (group.get("items") or []) for group in transactions):
+		transactions.append({"label": _("CAD Pack"), "items": ["Drawing Confirmation", "Construction Change Order"]})
+	return data

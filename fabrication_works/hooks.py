@@ -39,3 +39,10 @@ fixtures = [
 
 # Figures on the prints with the site's separators (Kamran 14 Nov 2026).
 jinja = {"methods": ["fabrication_works.prints.cad_figure"]}
+
+# CAD Pack, confirmations and change orders in the Sales Order Connections (Jodie 14 Nov 2026).
+override_doctype_dashboards = {
+	"Sales Order": "fabrication_works.events.sales_order.dashboard",
+	"Quotation": "fabrication_works.events.sales_order.quotation_dashboard",
+	"Customer": "fabrication_works.events.sales_order.customer_dashboard",
+}
