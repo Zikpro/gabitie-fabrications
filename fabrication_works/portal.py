@@ -152,3 +152,11 @@ def download_change_document(name: str, row: str):
 	frappe.response.filename = file_doc.file_name
 	frappe.response.filecontent = file_doc.get_content()
 	frappe.response.type = "download"
+
+
+def hide_frappe_cloud_login(context):
+	"""JV-5 (Jodie 14 Nov 2026): customers and staff sign in with their own email and password, so the
+	sign-in page does not offer "Login with Frappe Cloud", which Frappe adds on every Frappe Cloud site."""
+	if context.get("login_with_frappe_cloud_url"):
+		return {"login_with_frappe_cloud_url": None}
+

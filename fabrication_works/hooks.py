@@ -40,6 +40,9 @@ fixtures = [
 # Figures on the prints with the site's separators (Kamran 14 Nov 2026).
 jinja = {"methods": ["fabrication_works.prints.cad_figure"]}
 
+# The sign-in page keeps only email and password (JV-5). Sign up is switched off in Website Settings.
+update_website_context = ["fabrication_works.portal.hide_frappe_cloud_login"]
+
 # CAD Pack, confirmations and change orders in the Sales Order Connections (Jodie 14 Nov 2026).
 override_doctype_dashboards = {
 	"Sales Order": "fabrication_works.events.sales_order.dashboard",
