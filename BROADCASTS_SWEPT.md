@@ -21,3 +21,4 @@ broadcast_one_money_fieldname_two_currencies_under_one_parent — clean (Change 
 broadcast_a_check_that_runs_before_the_value_it_checks_exists — clean (negative-days check reads the entered value; every status Select's Cancelled is written in before_cancel; no unused ALL_CAPS constants; no reports) — 2026-11-07
 broadcast_a_total_row_that_adds_up_ratios — clean (no reports or total rows) — 2026-11-07
 broadcast_a_derived_figure_the_form_fills_and_the_server_trusts — clean (dates, finish flag and Change Order figures worked out on the server; the form's live totals are display only, recalculated on save) — 2026-11-07
+broadcast_encryption_key_heal_password_secret — fixed (site config): v15.124 returns None on a decrypt failure with raise_exception=False, so the SMS guards refuse cleanly; the sweep found the Google key in a plain-text Data field and moved it to a Password field on dev-gabitie and gabitie-test (walks/google_key_password.py), ledger BR-14NOV — 2026-11-14
