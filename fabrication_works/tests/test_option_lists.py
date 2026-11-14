@@ -129,3 +129,7 @@ class TestOptionLists(FrappeTestCase):
 	def test_every_list_has_its_seed_definition(self):
 		for name, spec in OPTION_LISTS.items():
 			self.assertTrue(frappe.get_meta(name).has_field(spec["field"]), name)
+
+	def test_a_finish_can_ask_for_a_colour_from_the_quick_entry(self):
+		"""Found in the 14 Nov UI walk: Add Finish opened a dialog with only the name, so the colour tick needed Edit Full Form."""
+		self.assertTrue(frappe.get_meta("Finish").get_field("needs_powdercoat_colour").allow_in_quick_entry)
