@@ -1,4 +1,9 @@
 frappe.ui.form.on("Drawing Confirmation", {
+	setup(frm) {
+		// As the server's before_cancel: an approved Change Order stays on record, so the "cancel all linked
+		// documents" dialog must not offer it (found in the 14 Nov UI walk: it hid the real reason).
+		frm.ignore_doctypes_on_cancel_all = ["Construction Change Order"];
+	},
 	refresh(frm) {
 		if (frm.doc.docstatus === 0 && !frm.is_new()) {
 			frm.page.set_primary_action(__("Send to customer"), () => frm.savesubmit());

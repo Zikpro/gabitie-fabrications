@@ -1,4 +1,9 @@
 frappe.ui.form.on("CAD Pack", {
+	setup(frm) {
+		// As the server's before_cancel: an approved Change Order stays on record, so the "cancel all linked
+		// documents" dialog must not offer it (found in the 14 Nov UI walk: it hid the real reason).
+		frm.ignore_doctypes_on_cancel_all = ["Construction Change Order"];
+	},
 	refresh(frm) {
 		frm.set_df_property("dispatch_date", "read_only", frm.doc.override_dispatch_date ? 0 : 1);
 	},
