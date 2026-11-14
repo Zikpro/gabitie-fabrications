@@ -90,3 +90,64 @@ class TestChangeFromConfirmation(FrappeTestCase):
 		_helper, _order, pack, confirmation = self.changes_requested()
 		frappe.db.set_value("CAD Pack", pack.name, "customer_email", None)
 		self.assertEqual(make_from_confirmation(confirmation.name).customer_email, confirmation.customer_email)
+
+	def test_a_second_change_order_for_the_same_request_is_refused_on_save(self):
+		"""B195: both people opened Raise Change Order before either saved."""
+		_helper, _order, _pack, confirmation = self.changes_requested()
+		first, second = make_from_confirmation(confirmation.name), make_from_confirmation(confirmation.name)
+		for doc in (first, second):
+			doc.update({"customer_email": EMAIL, "price_change": 0})
+		first.insert()
+		with self.assertRaises(frappe.ValidationError) as caught:
+			second.insert()
+		self.assertIn(first.name, str(caught.exception))
+
+	def test_a_change_order_from_a_confirmation_revised_meanwhile_is_refused(self):
+		_helper, _order, _pack, confirmation = self.changes_requested()
+		doc = make_from_confirmation(confirmation.name)
+		doc.update({"customer_email": EMAIL, "price_change": 0})
+		revise(confirmation.name)
+		with self.assertRaises(frappe.ValidationError) as caught:
+			doc.insert()
+		self.assertIn(confirmation.name, str(caught.exception))
+
+	def test_a_change_order_from_a_confirmation_no_longer_in_changes_requested_is_refused(self):
+		_helper, _order, _pack, confirmation = self.changes_requested()
+		doc = make_from_confirmation(confirmation.name)
+		doc.update({"customer_email": EMAIL, "price_change": 0})
+		frappe.db.set_value("Drawing Confirmation", confirmation.name, "status", "Approved")
+		with self.assertRaises(frappe.ValidationError) as caught:
+			doc.insert()
+		self.assertIn("no longer needed", str(caught.exception))
+
+	def test_saving_and_revise_lock_the_confirmation(self):
+		from unittest.mock import patch as spy_patch
+
+		_helper, _order, _pack, confirmation = self.changes_requested()
+		doc = make_from_confirmation(confirmation.name)
+		doc.update({"customer_email": EMAIL, "price_change": 0})
+		real = frappe.db.get_value
+		locked = []
+
+		def spy(*args, **kwargs):
+			if args and args[0] == "Drawing Confirmation" and kwargs.get("for_update"):
+				locked.append(args[1])
+			return real(*args, **kwargs)
+
+		with spy_patch.object(frappe.db, "get_value", side_effect=spy):
+			doc.insert()
+		self.assertIn(confirmation.name, locked)
+		frappe.delete_doc("Construction Change Order", doc.name)
+		locked.clear()
+		with spy_patch.object(frappe.db, "get_value", side_effect=spy):
+			revise(confirmation.name)
+		self.assertIn(confirmation.name, locked)
+
+	def test_drawing_requirement_for_needs_permission_to_make_a_cad_pack(self):
+		"""S2: the whitelisted lookup behind the CAD Pack form's category change."""
+		from fabrication_works.api import drawing_requirement_for
+
+		self.assertIsNone(drawing_requirement_for("No Such Category"))
+		frappe.set_user(EMAIL)
+		with self.assertRaises(frappe.PermissionError):
+			drawing_requirement_for("No Such Category")

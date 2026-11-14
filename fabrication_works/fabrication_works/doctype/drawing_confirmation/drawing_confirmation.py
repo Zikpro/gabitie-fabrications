@@ -182,6 +182,8 @@ def revise(name: str):
 		frappe.throw(_("Only a confirmation with changes requested can be revised. {0} is {1}.").format(name, current.status))
 	from fabrication_works.fabrication_works.doctype.construction_change_order.construction_change_order import open_change_for
 
+	# Same lock as a Change Order raised from this confirmation takes, so the two cannot interleave (B195).
+	frappe.db.get_value("Drawing Confirmation", name, "status", for_update=True)
 	change = open_change_for(name)
 	if change:
 		frappe.throw(

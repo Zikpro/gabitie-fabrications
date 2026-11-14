@@ -33,8 +33,25 @@ class ConstructionChangeOrder(Document):
 	def validate(self):
 		if self.docstatus == 0:
 			self.status = DRAFT
+			self.check_confirmation()
 			self.fill_from_order()
 			self.calculate()
+
+	def check_confirmation(self):
+		"""B195: two people (or a double click) raising from the same confirmation, or a Revise in between.
+		The confirmation row is locked, as Revise locks it, so the checks below cannot interleave."""
+		if not self.drawing_confirmation:
+			return
+		status = frappe.db.get_value("Drawing Confirmation", self.drawing_confirmation, "status", for_update=True)
+		other = open_change_for(self.drawing_confirmation, ignore=self.name)
+		if other:
+			frappe.throw(_("Change Order {0} is already open for the changes requested on {1}.").format(other, self.drawing_confirmation))
+		if self.is_new() and status != CHANGES:
+			frappe.throw(
+				_("{0} is now {1}, so this Change Order is no longer needed. Raise one from its latest version if the customer still wants the change.").format(
+					self.drawing_confirmation, status
+				)
+			)
 
 	def fill_from_order(self):
 		order = frappe.db.get_value("Sales Order", self.sales_order, ["customer", "customer_name", "company", "currency"], as_dict=True)
@@ -256,12 +273,12 @@ def make_from_order(source_name: str):
 	return doc
 
 
-def open_change_for(confirmation):
+def open_change_for(confirmation, ignore=None):
 	"""A Change Order raised from this confirmation that is still in progress, or None."""
-	return frappe.db.get_value(
-		"Construction Change Order",
-		{"drawing_confirmation": confirmation, "docstatus": ("<", 2), "status": ("not in", (APPROVED, CANCELLED))},
-	)
+	filters = {"drawing_confirmation": confirmation, "docstatus": ("<", 2), "status": ("not in", (APPROVED, CANCELLED))}
+	if ignore:
+		filters["name"] = ("!=", ignore)
+	return frappe.db.get_value("Construction Change Order", filters)
 
 
 @frappe.whitelist()
