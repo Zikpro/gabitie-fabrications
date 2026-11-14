@@ -290,6 +290,9 @@ def make_from_confirmation(source_name: str):
 			"reason_for_change": _("Customer requested changes at drawing sign-off ({0}).").format(confirmation.name),
 		}
 	)
+	# The customer answered the confirmation at this address; the order or pack may hold none (found in the UI walk).
+	if confirmation.customer_email:
+		doc.customer_email = confirmation.customer_email
 	return doc
 
 

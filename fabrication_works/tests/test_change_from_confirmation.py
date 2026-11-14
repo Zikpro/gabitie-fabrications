@@ -84,3 +84,9 @@ class TestChangeFromConfirmation(FrappeTestCase):
 		self.assertEqual(frappe.db.get_value("CAD Pack", doc.new_cad_pack, "works_order_no"), pack.name)
 		self.assertEqual(frappe.db.get_value("Construction Change Order", doc.name, "drawing_confirmation"), confirmation.name)
 		self.assertEqual(len(frappe.get_doc("Sales Order", order.name).items), len(order.items))
+
+	def test_the_change_order_goes_to_the_address_the_customer_answered_from(self):
+		"""Found in the 14 Nov UI walk: with no email on the order or pack, the Change Order had none and could not be sent."""
+		_helper, _order, pack, confirmation = self.changes_requested()
+		frappe.db.set_value("CAD Pack", pack.name, "customer_email", None)
+		self.assertEqual(make_from_confirmation(confirmation.name).customer_email, confirmation.customer_email)
