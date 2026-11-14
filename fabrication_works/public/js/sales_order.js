@@ -40,6 +40,16 @@ frappe.ui.form.on("Sales Order", {
 				},
 				__("Create")
 			);
+			// The Connections panel decided its "+" before these buttons existed (found in the 14 Nov walk):
+			// run the same check now, so the "+" shows for our documents.
+			const links = frm.dashboard && frm.dashboard.links_area && frm.dashboard.links_area.body;
+			if (links) {
+				["CAD Pack", "Drawing Confirmation", "Construction Change Order"].forEach((doctype) => {
+					if (frm.can_create(doctype)) {
+						links.find(`.btn-new[data-doctype="${doctype}"]`).removeClass("hidden");
+					}
+				});
+			}
 		});
 	},
 });

@@ -26,6 +26,9 @@ class TestSalesOrderConnections(FrappeTestCase):
 		for doctype, label in (("CAD Pack", "CAD Pack"), ("Drawing Confirmation", "Drawing Confirmation"), ("Construction Change Order", "Change Order")):
 			self.assertIn(f'"{doctype}": "{label}"', script)
 			self.assertIn(f'__("{label}")', script)
+		# found in the 14 Nov walk: the panel hides its "+" before these buttons exist, so the script shows it after
+		self.assertIn('links.find(`.btn-new[data-doctype="${doctype}"]`).removeClass("hidden")', script)
+		self.assertIn("frm.can_create(doctype)", script)
 		self.assertTrue(os.path.exists(path))
 
 	def test_every_connection_counts_the_real_documents(self):
