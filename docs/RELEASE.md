@@ -56,6 +56,10 @@ What the install changes on live (all seen on the copy first):
 | 3.9 | ~~Read-only API user~~ **Not needed (Jodie 13 Nov)** | disabled on the copy | |
 | 3.11 | Item Category defaults: Staircases 25+5, Buildings 30+0, Garden Office 35+0, Gabitie Fabrications 10+5, others blank; Default Drawing Requirement (Jodie 14 Nov): Staircases = Customer drawings + sign-off, Buildings and Gabitie Fabrications = Production drawings only; Balustrade Type list: Commercial, Spindle, Glass, None, Custom | set on the copy 13 Nov (`_build/walks/jodie13_setup.py`) | |
 | 3.12 | Site scripts (agreed 13 Nov): run in order `scripts_fix.py`, `report_finish.py`, `balance_template.py`, `remove_off_scripts.py` (saves copies first), `google_key_move.py` then `google_key_password.py` with `NEW_GOOGLE_KEY` = Jodie's new restricted key (v15's Google Settings API Key is plain text; the second puts the key in the Password field Distance Matrix API Key and empties the plain one), `sms_token.py` (new token; give it to Jodie privately and change the three Twilio webhook URLs to end with `?token=<token>` in the same minute), `twilio_reply_fix.py`. Back up all scripts first as on the copy | all done and checked on the copy 13 Nov | |
+| 3.15 | Daily alerts at 9:15 (Jodie 18 Nov, replaces the removed 9:15 AM trigger): Scheduled Job Type `frappe.email.doctype.notification.notification.trigger_daily_alerts` -> Frequency Cron, `15 9 * * *` (site timezone). Check Scheduled Job Log the next morning | owed on the copy + gabitie-test (JODIE-18) | |
+| 3.16 | WhatsApp webhooks (Jodie 18 Nov): **leave both exactly as they are on live; change nothing at go-live** | — | |
+| 3.17 | Tape Measure Equipment Issue (Jodie 18 Nov, EN 1090 log): keep the DocType, its numbering and every record untouched; add a separate Issue No. field with its own TAPE- series for new issues only | owed on the copy + gabitie-test (JODIE-18) | |
+| 3.18 | SMS token switch (3.12 `sms_token.py`): agree the minute with Jodie; she changes the three Twilio addresses at the same moment | — | |
 
 ## 4. Smoke on live (with Jodie, as Office)
 
