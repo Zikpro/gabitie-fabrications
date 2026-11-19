@@ -20,9 +20,13 @@ standard_portal_menu_items = [
 
 after_install = "fabrication_works.setup.after_install"
 before_tests = "fabrication_works.tests.helpers.before_tests"
+# Settings that a deploy would otherwise reset (Jodie 18 Nov): daily alerts at 9:15, TAPE- Issue No.
+after_migrate = ["fabrication_works.site_setup.apply"]
+after_sync = ["fabrication_works.site_setup.apply"]
 
 doc_events = {
 	"Sales Order": {"before_insert": "fabrication_works.events.sales_order.carry_from_quotation"},
+	"Tape Measure Equipment Issue": {"before_insert": "fabrication_works.site_setup.set_tape_issue_no"},
 	"Quotation": {
 		"before_insert": "fabrication_works.events.quotation.apply_category_defaults",
 		"validate": "fabrication_works.dimensions.check_rows",
