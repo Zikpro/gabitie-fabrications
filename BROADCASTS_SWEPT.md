@@ -22,3 +22,5 @@ broadcast_a_check_that_runs_before_the_value_it_checks_exists — clean (negativ
 broadcast_a_total_row_that_adds_up_ratios — clean (no reports or total rows) — 2026-11-07
 broadcast_a_derived_figure_the_form_fills_and_the_server_trusts — clean (dates, finish flag and Change Order figures worked out on the server; the form's live totals are display only, recalculated on save) — 2026-11-07
 broadcast_encryption_key_heal_password_secret — fixed (site config): v15.124 returns None on a decrypt failure with raise_exception=False, so the SMS guards refuse cleanly; the sweep found the Google key in a plain-text Data field and moved it to a Password field on dev-gabitie and gabitie-test (walks/google_key_password.py), ledger BR-14NOV — 2026-11-14
+broadcast_a_test_that_can_assert_zero_things.md — fixed (9 loops, coverage asserts) — 2026-11-23
+broadcast_ubuntu_latest_has_no_wkhtmltopdf.md — fixed (runs-on ubuntu-24.04; CI red 19-23 Nov) — 2026-11-23
