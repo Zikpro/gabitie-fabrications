@@ -24,7 +24,7 @@ env:
 jobs:
   lint:
     name: Lint (Ruff, the gate's rules)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # B209: ubuntu-latest (26.04) has no wkhtmltopdf
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -35,7 +35,7 @@ jobs:
 
   tests:
     name: Server tests (fresh site, shaped like the client's)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # B209: ubuntu-latest (26.04) has no wkhtmltopdf
     needs: [lint]
     timeout-minutes: 60
     services:
