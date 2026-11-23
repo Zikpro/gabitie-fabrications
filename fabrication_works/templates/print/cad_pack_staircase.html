@@ -6,8 +6,11 @@
 {% set issued = frappe.utils.formatdate(doc.issue_date or frappe.utils.nowdate()) %}
 <div class="cad-pack">
 
-	{#- Page 1: the workbook's Job Form -#}
+	{#- Once, at the top: the PDF tool repeats it on every page (Print Settings "Repeat Header and Footer"), and the
+		screen shows one letter head as Frappe's own prints do (three looked stacked on screen, Kamran 24 Nov 2026). -#}
 	{{ m.letter_head(letter_head, no_letterhead, print_settings) }}
+
+	{#- Page 1: the workbook's Job Form -#}
 	<h2>Jobs Form</h2>
 	<table class="job-form">
 		<tr><td class="field-name">Works Order Number</td><td>{{ doc.works_order_no|e }}</td><td class="note"></td></tr>
@@ -44,7 +47,6 @@
 
 	{#- Page 2: the workbook's Specification Chart -#}
 	<div class="page">
-	{{ m.letter_head(letter_head, no_letterhead, print_settings) }}
 	<h2>Specification Chart</h2>
 	<table class="head">
 		<tr><td class="field-name">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
@@ -117,8 +119,7 @@
 
 	{#- Page 3: the workbook's Specification Layout -#}
 	<div class="page">
-		{{ m.letter_head(letter_head, no_letterhead, print_settings) }}
-		<h2>Specification Layout</h2>
+			<h2>Specification Layout</h2>
 		<table class="head">
 			<tr><td class="field-name">Customer</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
 			<tr><td class="field-name">Order No</td><td>{{ doc.works_order_no|e }}</td><td class="field-name">Date</td><td>{{ issued }}</td></tr>

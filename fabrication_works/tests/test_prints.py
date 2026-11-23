@@ -308,21 +308,35 @@ class TestPrints(FrappeTestCase):
 		self.addCleanup(frappe.db.set_single_value, "Print Settings", "repeat_header_footer", repeat)
 		return name
 
-	def test_the_letter_head_is_at_the_top_of_every_page(self):
+	def test_the_letter_head_is_once_on_screen_and_on_every_pdf_page(self):
 		"""Understanding and Action Points (19 Nov 2026): "with your letter head at the top as now"; the site repeats
-		header and footer, as Frappe's standard print does. The dev copy's PDF had no letter head (23 Nov)."""
-		pack, letter_head = self.pack(), self.letter_head()
-		html = frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=letter_head)
-		# One per page, each where Frappe's PDF tool takes it from (the letter head's own HTML is saved normalised).
-		self.assertEqual(len(re.findall(r'<div id="header-html" class="hidden-pdf"><div class="letter-head"><div [^>]*>LETTER-HEAD-TOP', html)), 3)
-		self.assertEqual(html.count('id="footer-html" class="visible-pdf"'), 1)
-		self.assertIn('<div class="letter-head-footer"><div>LETTER-HEAD-FOOT</div></div>', html)
-		frappe.db.set_single_value("Print Settings", "repeat_header_footer", 0)
-		html = frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=letter_head)
-		self.assertEqual(html.count("LETTER-HEAD-TOP"), 3)
-		self.assertNotIn('id="header-html"', html)
-		html = frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=letter_head, no_letterhead=1)
-		self.assertNotIn("LETTER-HEAD", html)
+		header and footer, as Frappe's standard print does. The dev copy's PDF had no letter head (23 Nov); then one per
+		page looked stacked on screen (Kamran 24 Nov): the PDF tool takes the first and repeats it, so it is printed once."""
+		import io
+
+		from pypdf import PdfReader
+
+		letter_head = self.letter_head()
+		for print_format, category in (("CAD Pack Staircase", STAIRCASES), ("CAD Pack Standard", "Other Product")):
+			pack = self.pack(category=category)
+			html = frappe.get_print("CAD Pack", pack.name, print_format, letterhead=letter_head)
+			# Where Frappe's PDF tool takes it from (the letter head's own HTML is saved normalised).
+			self.assertEqual(len(re.findall(r'<div id="header-html" class="hidden-pdf"><div class="letter-head"><div [^>]*>LETTER-HEAD-TOP', html)), 1, print_format)
+			self.assertEqual(html.count("LETTER-HEAD-TOP"), 1, print_format)
+			self.assertEqual(html.count('id="footer-html" class="visible-pdf"'), 1, print_format)
+			self.assertIn('<div class="letter-head-footer"><div>LETTER-HEAD-FOOT</div></div>', html)
+			pages = [page.extract_text() for page in PdfReader(io.BytesIO(self.typical_pdf(print_format, category))).pages]
+			self.assertGreater(len(pages), 0, print_format)
+			for number, page in enumerate(pages, 1):
+				self.assertIn("LETTER-HEAD-TOP", page, f"{print_format} page {number}")
+				self.assertIn("LETTER-HEAD-FOOT", page, f"{print_format} page {number}")
+			frappe.db.set_single_value("Print Settings", "repeat_header_footer", 0)
+			html = frappe.get_print("CAD Pack", pack.name, print_format, letterhead=letter_head)
+			self.assertEqual(html.count("LETTER-HEAD-TOP"), 1, print_format)
+			self.assertNotIn('id="header-html"', html)
+			frappe.db.set_single_value("Print Settings", "repeat_header_footer", 1)
+			html = frappe.get_print("CAD Pack", pack.name, print_format, letterhead=letter_head, no_letterhead=1)
+			self.assertNotIn("LETTER-HEAD", html)
 
 	def typical_pdf(self, print_format="CAD Pack Staircase", category=STAIRCASES):
 		"""The PDF of a pack shaped as the real WO-80020686 on the dev copy (23 Nov 2026): two runs, a mid landing with

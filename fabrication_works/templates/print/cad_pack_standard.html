@@ -1,6 +1,8 @@
 {% import "fabrication_works/templates/print/_cad_pack_macros.html" as m %}
 {{ m.styles() }}
 <div class="cad-pack">
+	{#- Once at the top; the PDF tool repeats it on every page when the site repeats header and footer. -#}
+	{{ m.letter_head(letter_head, no_letterhead, print_settings) }}
 	<h2>CAD Pack</h2>
 	<table class="head">
 		<tr><td class="field-name">Works Order No.</td><td>{{ doc.works_order_no|e }}</td><td class="field-name">Version</td><td>{{ doc.version_no or 0 }}</td></tr>
@@ -35,4 +37,5 @@
 
 	{{ m.special_requirements(doc) }}
 	{{ m.notes(doc, frappe.db.get_single_value("Drawing Confirmation Settings", "show_inhouse_notes_on_prints")) }}
+{{ m.letter_foot(footer, no_letterhead, print_settings) }}
 </div>
