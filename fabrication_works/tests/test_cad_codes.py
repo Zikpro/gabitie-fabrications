@@ -56,6 +56,25 @@ class TestCadCodes(FrappeTestCase):
 			self.assertEqual((meta.title_field, meta.show_title_field_in_link), ("display_name", 1), doctype)
 		self.assertEqual(cad_code("Balustrade Type", "Spindle"), "2 - Spindle")
 
+	def test_a_picker_option_reads_as_words_under_its_code(self):
+		"""dev copy, 24 Nov 2026: under "2 - Spindle" the picker printed "Spindle, 1, 2", the name, the Enabled tick and
+		the code, because the lists searched those fields. The line under an option is the entry's own Description, else
+		its name; typing the code still finds it, as the label carries the code."""
+		from frappe.desk.search import search_link
+
+		checked = 0
+		for doctype, codes in WORKBOOK_KEY.items():
+			for name, code in codes.items():
+				description = frappe.db.get_value(doctype, name, "description")
+				found = search_link(doctype, name, page_length=50)
+				option = next((r for r in found if r["value"] == name), None)
+				self.assertIsNotNone(option, f"{doctype} {name!r} not offered when typed: {found}")
+				self.assertEqual(option["label"], f"{code} - {name}", doctype)
+				self.assertEqual(option["description"], ", ".join(filter(None, (name, description))), f"{doctype} {name}")
+				self.assertIn(name, [r["value"] for r in search_link(doctype, f"{code} -", page_length=50)], f"{doctype} {code}")
+				checked += 1
+		self.assertEqual(checked, 10)  # B208: every workbook code was looked up
+
 	def test_print_codes_for_the_fixed_choices(self):
 		cases = {
 			("handrails", "Both"): "0 - Both", ("handrails", "Left"): "1 - Left", ("handrails", "Right"): "2 - Right",

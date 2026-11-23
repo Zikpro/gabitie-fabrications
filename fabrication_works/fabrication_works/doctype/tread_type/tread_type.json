@@ -53,7 +53,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-23 12:00:00.000000",
+ "modified": "2026-11-24 03:40:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "Tread Type",
@@ -74,7 +74,7 @@
   }
  ],
  "quick_entry": 1,
- "search_fields": "enabled,cad_code",
+ "search_fields": "description",
  "sort_field": "tread_type_name",
  "sort_order": "ASC",
  "states": [],
