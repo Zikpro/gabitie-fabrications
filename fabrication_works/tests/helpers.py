@@ -1,3 +1,6 @@
+from contextlib import ExitStack, contextmanager
+from unittest.mock import patch
+
 import frappe
 
 from fabrication_works.setup import reconcile
@@ -49,3 +52,16 @@ def new_pack(**values):
 	base = {"doctype": "CAD Pack", "company": COMPANY, "customer_name": "Test Customer"}
 	base.update(values)
 	return frappe.get_doc(base)
+
+
+@contextmanager
+def no_commit(patch_module=None):
+	"""Run a patch inside a test without committing (TEST-LEAK-2). Frappe's fixture import commits after every file
+	(data_import.import_doc) and may alter tables, an implicit commit, so a test running seed_option_lists kept every
+	CAD Pack its class had made. Here the patch's fixture sync is skipped, as install and migrate have already synced
+	the site's fixtures (that step is proven by migrate, not here), and any other commit is held."""
+	with ExitStack() as stack:
+		stack.enter_context(patch.object(frappe.db, "commit", lambda *args, **kwargs: None))
+		if patch_module is not None and hasattr(patch_module, "sync_fixtures"):
+			stack.enter_context(patch.object(patch_module, "sync_fixtures", lambda *args, **kwargs: None))
+		yield

@@ -6,7 +6,7 @@ from frappe.tests.utils import FrappeTestCase
 from fabrication_works.api import make_cad_pack
 from fabrication_works.patches import seed_option_lists
 from fabrication_works.setup import OPTION_LISTS
-from fabrication_works.tests.helpers import ensure_world, new_pack
+from fabrication_works.tests.helpers import ensure_world, new_pack, no_commit
 from fabrication_works.tests import test_make_cad_pack as making
 
 LINKS = {
@@ -80,8 +80,9 @@ class TestOptionLists(FrappeTestCase):
 	def test_seeding_twice_keeps_the_office_edits(self):
 		frappe.db.set_value("Tread Type", "Mesh", {"enabled": 0, "description": "Office note"})
 		try:
-			seed_option_lists.execute()
-			seed_option_lists.execute()
+			with no_commit(seed_option_lists):
+				seed_option_lists.execute()
+				seed_option_lists.execute()
 			self.assertEqual(frappe.db.get_value("Tread Type", "Mesh", ["enabled", "description"]), (0, "Office note"))
 			self.assertEqual(frappe.db.count("Tread Type", {"name": "Mesh"}), 1)
 		finally:
@@ -91,8 +92,9 @@ class TestOptionLists(FrappeTestCase):
 		pack = new_pack(finish="Powdercoated").insert()
 		plain = new_pack(finish="Galvanised").insert()
 		frappe.db.set_value("CAD Pack", pack.name, "finish_needs_colour", 0)
-		seed_option_lists.execute()
-		seed_option_lists.execute()
+		with no_commit(seed_option_lists):
+			seed_option_lists.execute()
+			seed_option_lists.execute()
 		self.assertEqual(frappe.db.get_value("CAD Pack", pack.name, "finish_needs_colour"), 1)
 		self.assertEqual(frappe.db.get_value("CAD Pack", plain.name, "finish_needs_colour"), 0)
 
