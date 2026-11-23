@@ -7,6 +7,7 @@
 <div class="cad-pack">
 
 	{#- Page 1: the workbook's Job Form -#}
+	{{ m.letter_head(letter_head, no_letterhead, print_settings) }}
 	<h2>Jobs Form</h2>
 	<table class="job-form">
 		<tr><td class="field-name">Works Order Number</td><td>{{ doc.works_order_no|e }}</td><td class="note"></td></tr>
@@ -43,6 +44,7 @@
 
 	{#- Page 2: the workbook's Specification Chart -#}
 	<div class="page">
+	{{ m.letter_head(letter_head, no_letterhead, print_settings) }}
 	<h2>Specification Chart</h2>
 	<table class="head">
 		<tr><td class="field-name">Customer Name</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
@@ -93,7 +95,7 @@
 	<div class="keep">
 	<h3>Further Landings</h3>
 	<table class="chart">
-		<tr><th class="item">Item</th>{% for l in chart.further %}<th class="run">{% if l.after_run %}After Run {{ l.after_run }}{% else %}Before Run 1{% endif %}</th>{% endfor %}</tr>
+		<tr><th class="item">Item</th>{% for l in chart.further %}<th class="run">{% if l.after_run %}After Run {{ l.after_run }}{% else %}Landing {{ l.idx }}{% endif %}</th>{% endfor %}</tr>
 		<tr><td class="field-name">Landing Stringer Design 50x100 RHS [1] 8 x 250 [2] None [3]</td>{% for l in chart.further %}<td class="run">{{ cad_code("Stringer Design", l.landing_stringer_design) }}</td>{% endfor %}</tr>
 		<tr><td class="field-name">Landing Height</td>{% for l in chart.further %}<td class="run">{{ m.num(l.height_mm) }}</td>{% endfor %}</tr>
 		<tr><td class="field-name">Landing Width</td>{% for l in chart.further %}<td class="run">{{ m.num(l.width_mm) }}</td>{% endfor %}</tr>
@@ -115,6 +117,7 @@
 
 	{#- Page 3: the workbook's Specification Layout -#}
 	<div class="page">
+		{{ m.letter_head(letter_head, no_letterhead, print_settings) }}
 		<h2>Specification Layout</h2>
 		<table class="head">
 			<tr><td class="field-name">Customer</td><td>{{ (doc.customer_name or "")|e }}</td><td class="field-name">Ref</td><td>{{ (doc.sales_order or "")|e }}</td></tr>
@@ -131,4 +134,5 @@
 			{% endif %}
 		{% endif %}
 	</div>
+{{ m.letter_foot(footer, no_letterhead, print_settings) }}
 </div>

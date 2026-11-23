@@ -20,12 +20,15 @@
 .cad-pack table.job-form td.note { width: 30%; font-size: 8pt; }
 .cad-pack table.quoted td.field-name { width: 26%; }
 .cad-pack table.quoted td.diagram { width: 34%; text-align: center; vertical-align: middle; border: none; }
-.cad-pack img.diagram { max-width: 100%; max-height: 190px; }
-.cad-pack table.chart th.item, .cad-pack table.chart td.field-name { width: 33%; }
-.cad-pack table.chart th.run, .cad-pack table.chart td.run { width: 10%; text-align: center; }
-.cad-pack table.chart th.key, .cad-pack table.chart td.key { width: 27%; font-size: 7.5pt; color: #555; }
-.cad-pack table.chart { margin-top: 6px; }
-.cad-pack table.upgrades { margin-top: 6px; }
+/* A fixed height, so the page is laid out the same whether or not the image has loaded. */
+.cad-pack img.diagram { height: 150px; width: auto; max-width: 100%; }
+/* The chart page holds the letter head, two tables, the chart and the notes on one sheet, as the workbook tab. */
+.cad-pack table.chart th, .cad-pack table.chart td, .cad-pack table.quoted td, .cad-pack table.quoted th { font-size: 8pt; line-height: 1.15; padding: 1px 3px !important; }
+.cad-pack table.chart th.item, .cad-pack table.chart td.field-name { width: 31%; }
+.cad-pack table.chart th.run, .cad-pack table.chart td.run { width: 9.5%; text-align: center; }
+.cad-pack table.chart th.key, .cad-pack table.chart td.key { width: 31%; font-size: 7pt; color: #555; }
+.cad-pack table.chart { margin-top: 4px; }
+.cad-pack table.upgrades { margin-top: 4px; }
 </style>
 {% endmacro %}
 {% macro special_requirements(doc) %}
@@ -53,4 +56,21 @@
 {{ note("Upgrades / Non-standard / Notes", doc.upgrades_notes) }}
 {% if show_inhouse %}{{ note("In-house Notes", doc.inhouse_notes) }}{% endif %}
 {{ note("Extra Information", doc.extra_information) }}
+{% endmacro %}
+{#- The site's letter head, as Frappe's standard print does it: with "Repeat Header and Footer" ticked in Print Settings
+	the PDF repeats it on every page (Frappe takes the first header-html block and drops the rest); otherwise each page
+	starts with it. "With your letter head at the top as now" (Understanding and Action Points, 19 Nov 2026). -#}
+{% macro letter_head(letter_head, no_letterhead, print_settings) %}
+{%- if letter_head and not no_letterhead -%}
+<div{% if print_settings and print_settings.repeat_header_footer %} id="header-html" class="hidden-pdf"{% endif %}><div class="letter-head">{{ letter_head }}</div></div>
+{%- endif -%}
+{% endmacro %}
+{% macro letter_foot(footer, no_letterhead, print_settings) %}
+{%- set repeat = print_settings and print_settings.repeat_header_footer -%}
+{%- if (footer and not no_letterhead) or repeat -%}
+<div{% if repeat %} id="footer-html" class="visible-pdf"{% endif %}>
+	{% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}
+	{% if repeat %}<p class="text-center small page-number visible-pdf">{{ _("Page {0} of {1}").format('<span class="page"></span>', '<span class="topage"></span>') }}</p>{% endif %}
+</div>
+{%- endif -%}
 {% endmacro %}

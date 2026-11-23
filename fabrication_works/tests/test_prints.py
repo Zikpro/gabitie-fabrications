@@ -39,6 +39,24 @@ JOB_FORM_NOTES = (
 )
 
 
+def inline_site_styles(html):
+	"""The print's stylesheet links, read from this bench's built assets: the PDF tool cannot resolve a test site's
+	hostname, and dropping the links measured unstyled HTML (3 pages here, 4 on the dev copy). Returns how many."""
+	count = 0
+
+	def inline(match):
+		nonlocal count
+		href = re.search(r'href="(/assets/[^"?]+\.css)', match.group(0))
+		path = href and os.path.join(frappe.local.sites_path, href.group(1).lstrip("/"))
+		if path and os.path.exists(path):
+			count += 1
+			with open(path) as f:
+				return "<style>" + f.read() + "</style>"
+		return ""
+
+	return re.sub(r"<link[^>]*>", inline, html), count
+
+
 def row_cells(html, label, table=0):
 	"""The cells after a row's label in the n-th table that has it, as text: the runs in workbook order."""
 	rows = re.findall(r'<tr><td class="field-name">' + re.escape(label) + r"</td>(.*?)</tr>", html, re.S)
@@ -137,8 +155,28 @@ class TestPrints(FrappeTestCase):
 		self.assertEqual(row_cells(html, "Landing Width"), ["950", "", "", ""])
 		self.assertIn("<h3>Further Landings</h3>", html)
 		self.assertIn(">After Run 1<", html)
-		self.assertIn(">Before Run 1<", html)
+		self.assertIn(">Landing 3<", html)  # no position and no free run column: named by its row on the form
 		self.assertEqual(row_cells(html, "Landing Width", table=1), ["777", "666"])
+
+	def test_a_landing_with_no_position_takes_the_first_free_run_column(self):
+		"""Real data, dev copy 23 Nov 2026: 7 of 9 packs with a landing hold position 0 (made before the position
+		existed), e.g. WO-80020686 "2x Runs with Mid Landing" printed its landing under the chart and ran to 4 pages."""
+		pack = self.pack()
+		pack.append("runs", {"total_width_mm": 900})
+		pack.landings[0].after_run = 0
+		pack.save()
+		html = self.render(pack, "CAD Pack Staircase")
+		self.assertEqual(row_cells(html, "Landing Width"), ["950", "", "", ""])
+		self.assertNotIn("Further Landings", html)
+		# Mixed: a placed landing keeps its column and the unplaced one takes the next free column, in row order.
+		pack.landings[0].after_run = 1
+		pack.append("landings", {"after_run": 0, "width_mm": 812})
+		pack.append("runs", {"total_width_mm": 700})
+		pack.append("landings", {"after_run": 0, "width_mm": 813})
+		pack.save()
+		html = self.render(pack, "CAD Pack Staircase")
+		self.assertEqual(row_cells(html, "Landing Width"), ["950", "812", "813", ""])
+		self.assertNotIn("Further Landings", html)
 
 	def test_the_staircase_diagram_is_on_the_chart_page(self):
 		html = self.render(self.pack(), "CAD Pack Staircase")
@@ -227,20 +265,58 @@ class TestPrints(FrappeTestCase):
 		self.assertIn('<td class="field-name">Notes</td><td><div><p>Customer wording</p></div></td>', html)
 		self.assertIn("<tr><td><div><p>Upgrade wording</p></div></td></tr>", html)
 
+	def letter_head(self):
+		"""A letter head the height of the site's own (700 x 66.5 image), with a footer, and the site's print setting
+		"Repeat Header and Footer" ticked (dev copy, 23 Nov 2026)."""
+		name = "FW Test Letter Head"
+		if not frappe.db.exists("Letter Head", name):
+			frappe.get_doc({
+				"doctype": "Letter Head", "letter_head_name": name, "source": "HTML",
+				"content": '<div style="height: 67px">LETTER-HEAD-TOP</div>',
+				"footer_source": "HTML", "footer": "<div>LETTER-HEAD-FOOT</div>",
+			}).insert()
+		repeat = frappe.db.get_single_value("Print Settings", "repeat_header_footer")
+		frappe.db.set_single_value("Print Settings", "repeat_header_footer", 1)
+		self.addCleanup(frappe.db.set_single_value, "Print Settings", "repeat_header_footer", repeat)
+		return name
+
+	def test_the_letter_head_is_at_the_top_of_every_page(self):
+		"""Understanding and Action Points (19 Nov 2026): "with your letter head at the top as now"; the site repeats
+		header and footer, as Frappe's standard print does. The dev copy's PDF had no letter head (23 Nov)."""
+		pack, letter_head = self.pack(), self.letter_head()
+		html = frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=letter_head)
+		# One per page, each where Frappe's PDF tool takes it from (the letter head's own HTML is saved normalised).
+		self.assertEqual(len(re.findall(r'<div id="header-html" class="hidden-pdf"><div class="letter-head"><div [^>]*>LETTER-HEAD-TOP', html)), 3)
+		self.assertEqual(html.count('id="footer-html" class="visible-pdf"'), 1)
+		self.assertIn('<div class="letter-head-footer"><div>LETTER-HEAD-FOOT</div></div>', html)
+		frappe.db.set_single_value("Print Settings", "repeat_header_footer", 0)
+		html = frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=letter_head)
+		self.assertEqual(html.count("LETTER-HEAD-TOP"), 3)
+		self.assertNotIn('id="header-html"', html)
+		html = frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=letter_head, no_letterhead=1)
+		self.assertNotIn("LETTER-HEAD", html)
+
 	def test_a_typical_staircase_prints_on_three_pages_like_the_workbook(self):
-		"""Workbook: one page per tab, Job Form, Specification Chart and Specification Layout (Jodie 19 Nov 2026)."""
+		"""Workbook: one page per tab, Job Form, Specification Chart and Specification Layout (Jodie 19 Nov 2026).
+		Shaped as the real WO-80020686 on the dev copy, which ran to 4 pages (23 Nov): two runs, a mid landing with no
+		position, notes, a special requirement and the letter head, measured with the site's own print stylesheets."""
 		import io
 
 		from pypdf import PdfReader
 
-		pack = self.pack()
+		pack = self.pack(design="2x Runs with Mid Landing")
 		pack.append("runs", {"handrail_balustrade": "Classic Spindle", "total_height_ftf_mm": 1525, "tread_going_mm": 250, "no_of_treads": 8, "tread_type": "Extended", "handrails": "Left"})
+		pack.landings[0].update({"after_run": 0, "height_mm": 1525, "landing_stringer_design": "None", "alignment_to_landing": "Left", "post_bracing": 1})
 		pack.save()
-		# As the PDF test below: the test site's stylesheet links cannot be fetched here, so this measures the print's
-		# own styles; the real PDF is counted on the cloud copy too.
-		html = re.sub(r"<link[^>]*>", "", self.render(pack, "CAD Pack Staircase"))
-		pdf = get_pdf(html, {"load-error-handling": "ignore", "load-media-error-handling": "ignore"})
-		self.assertEqual(len(PdfReader(io.BytesIO(pdf)).pages), 3)
+		html, inlined = inline_site_styles(frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=self.letter_head()))
+		self.assertGreater(inlined, 0, "no print stylesheet was inlined: the page count would measure unstyled HTML")  # B208
+		pdf = PdfReader(io.BytesIO(get_pdf(html, {"load-error-handling": "ignore", "load-media-error-handling": "ignore"})))
+		pages = [page.extract_text() for page in pdf.pages]
+		self.assertEqual(len(pages), 3, [p[:80] for p in pages])
+		for page, title in zip(pages, ("Jobs Form", "Specification Chart", "Specification Layout"), strict=True):
+			self.assertIn(title, page)
+			self.assertIn("LETTER-HEAD-TOP", page)
+			self.assertIn("LETTER-HEAD-FOOT", page)
 
 	def test_inhouse_notes_stay_off_both_prints(self):
 		for print_format in ("CAD Pack Staircase", "CAD Pack Standard"):

@@ -32,13 +32,25 @@ def chart_columns(doc):
 	run in its column. A second landing after the same run, or one before the first run, has no column there, so
 	it goes in a block of further landings under the chart. More than four runs continue in another chart."""
 	runs = list(doc.get("runs") or [])
-	following, further = {}, []
+	following, unplaced, further = {}, [], []
 	for landing in doc.get("landings") or []:
 		after = int(landing.get("after_run") or 0)
 		if 1 <= after <= len(runs) and after not in following:
 			following[after] = landing
+		elif after:
+			further.append(landing)
+		else:
+			unplaced.append(landing)
+	# No position: packs made before the position existed (14 Nov 2026) hold 0, and on the site's quotations a landing
+	# comes before the first run once in 324 (dev copy, 23 Nov 2026). The workbook has no column before Run 1, so these
+	# take the free run columns in row order, as on the workbook; only what is left over goes under the chart.
+	free = [i for i in range(1, len(runs) + 1) if i not in following]
+	for landing in unplaced:
+		if free:
+			following[free.pop(0)] = landing
 		else:
 			further.append(landing)
+	further.sort(key=lambda landing: landing.idx or 0)
 	columns = [{"number": i, "run": run, "landing": following.get(i)} for i, run in enumerate(runs, 1)]
 	groups = [columns[i : i + COLUMNS_PER_GROUP] for i in range(0, len(columns), COLUMNS_PER_GROUP)] or [[]]
 	for group in groups:
