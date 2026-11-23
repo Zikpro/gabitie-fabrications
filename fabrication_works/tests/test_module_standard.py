@@ -399,12 +399,14 @@ class TestRenderedArtefacts(FrappeTestCase):
 		A Connections tab is exempt. It is deliberately empty of fields because
 		its content is the link dashboard.
 		"""
+		checked = 0
 		for _path, defn in definitions():
 			meta = frappe.get_meta(defn["name"])
 			fields = meta.fields
 			for i, f in enumerate(fields):
 				if f.fieldtype != "Tab Break" or f.get("show_dashboard"):
 					continue
+				checked += 1
 				rest = fields[i + 1:]
 				upto = next((j for j, g in enumerate(rest)
 				             if g.fieldtype == "Tab Break"), len(rest))
@@ -415,6 +417,7 @@ class TestRenderedArtefacts(FrappeTestCase):
 					f"{defn['name']}: tab {f.label or f.fieldname!r} has no fields "
 					f"after it, so it renders as an empty tab. Move the Tab Break "
 					f"to the START of the block it is meant to open.")
+		self.assertGreater(checked, 0, "no Tab Break was checked: CAD Pack has tabs")  # B208: a loop over nothing passes
 
 	def test_standard_print_formats_can_find_their_own_html(self):
 		"""A print format whose folder does not scrub-match its name prints blank.
@@ -426,12 +429,14 @@ class TestRenderedArtefacts(FrappeTestCase):
 		and renders zero characters.
 		"""
 		ours = {defn["name"] for _p, defn in definitions(parents_only=False)}
+		checked = 0
 		for name, doc_type in frappe.get_all(
 			"Print Format", {"standard": "Yes"}, ["name", "doc_type"], as_list=True
 		):
 			if doc_type not in ours:
 				continue
 			slug = frappe.scrub(name)
+			checked += 1
 			found = glob.glob(os.path.join(
 				app_path(), "*", "print_format", slug, slug + ".html"))
 			self.assertTrue(
@@ -439,6 +444,8 @@ class TestRenderedArtefacts(FrappeTestCase):
 				f"Print Format {name!r} (on {doc_type}) has no "
 				f"print_format/{slug}/{slug}.html in the app. It will render an "
 				f"empty page. Note frappe.scrub turns a hyphen into an underscore.")
+		# the app ships five standard print formats (three CAD Pack, Drawing Confirmation, Change Order)
+		self.assertGreaterEqual(checked, 5, "the app's own print formats were not found")  # B208: a loop over nothing passes
 
 
 class TestSchemaIntegrity(FrappeTestCase):
@@ -733,8 +740,10 @@ class TestReachableButtons(FrappeTestCase):
 		remove.
 		"""
 		guard = re.compile(r"if\s*\([^)]*!\s*frm\.doc\.(\w+)[^)]*\)\s*\{?\s*return")
+		scripts = 0
 		for path, defn in definitions():
 			js = client_script_for(defn["name"], path)
+			scripts += bool(js)
 			if not js or "add_custom_button" not in js:
 				continue
 			if "refresh" not in js:
@@ -750,6 +759,7 @@ class TestReachableButtons(FrappeTestCase):
 					f"{defn['name']}: a button is gated on frm.doc.{field}, but there "
 					f"is no {field} handler to re-run refresh when it is set. The "
 					f"button will never appear on a new document.")
+		self.assertGreater(scripts, 0, "no form script was read: CAD Pack has one")  # B208: a loop over nothing passes
 
 
 class TestPrintFormatsSurviveBadData(FrappeTestCase):

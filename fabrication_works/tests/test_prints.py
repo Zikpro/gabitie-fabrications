@@ -288,11 +288,14 @@ class TestPrints(FrappeTestCase):
 	def test_no_class_clashes_with_the_sites_print_styles(self):
 		"""On the real site, Bootstrap's .label drew every field name as a floating box. Oracle: a PDF from the copy."""
 		clashing = {"label", "badge", "btn", "alert", "row", "col", "container", "table", "page-break"}
+		checked = 0
 		for pattern in ("templates/print/*.html", "fabrication_works/print_format/*/*.html"):
 			for path in glob.glob(frappe.get_app_path("fabrication_works", pattern)):
 				with open(path) as handle:
 					for classes in re.findall(r'class="([^"{]*)"', handle.read()):
+						checked += 1
 						self.assertEqual(set(classes.split()) & clashing, set(), path)
+		self.assertGreater(checked, 50, "no class attribute was read from the print templates")  # B208
 
 	def test_print_produces_a_pdf(self):
 		html = self.render(self.pack())
