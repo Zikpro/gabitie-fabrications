@@ -58,13 +58,13 @@
   {
    "fieldname": "alignment_to_landing",
    "fieldtype": "Select",
-   "label": "Alignment to Landing",
+   "label": "Staircase Alignment to Landing Left [1], Right [2]",
    "options": "\nLeft\nRight"
   },
   {
    "fieldname": "handrail_exit",
    "fieldtype": "Select",
-   "label": "Handrail Exit",
+   "label": "Landing HR Exit Hole Left [1] Right [2] Forward [3] None [0]",
    "options": "\nLeft\nRight\nForward\nNone"
   },
   {
@@ -82,7 +82,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-11-07 18:00:00.000000",
+ "modified": "2026-11-23 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "CAD Pack Landing",

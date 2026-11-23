@@ -1,6 +1,8 @@
-"""Oracle: the workbook's Specification Chart and Specification Layout sheets, and Requirements section 4."""
+"""Oracle: the workbook "1a Staircase full write up spec folder ERP.xlsx", one print page per tab (Jodie 19 Nov 2026):
+Job Form, Specification Chart and Specification Layout, with the workbook's own labels and key; and Requirements section 4."""
 
 import glob
+import os
 import re
 
 import frappe
@@ -10,13 +12,37 @@ from frappe.utils.pdf import get_pdf
 from fabrication_works.tests.helpers import ensure_world, new_pack
 
 STAIRCASES = "Staircases"
+# Column A of the workbook's Specification Chart, rows 10-38, as printed.
 CHART_LABELS = (
-	"Tread Material", "Stringer Type", "Stringer Style", "Staircase Mount", "Top Connection", "Bottom Connection",
-	"Requires Less Than 100 mm Gap", "Total Height FTF (mm)", "Total Going (mm)", "Total Width, overall (mm)",
-	"Bottom Tread Rise (mm)", "Tread Going (mm)", "No. of Treads", "Bottom Design", "300 mm Handrail Extension",
-	"Staircase Pitch (degrees)", "Landing Stringer Design", "Landing Height (mm)", "Landing Width (mm)",
-	"Landing Length (mm)", "Alignment to Landing", "Handrail Exit", "Landing Posts", "Post Bracing (over 2 m)",
+	"Tread Material", "Stringer Bar", "Stringer Style", "Staircase Mount", "Top Connection", "Bottom Connection",
+	"Req less than 100mm gap", "CB [1] or Domestic [2] or CC [3] or Dom P [4]", "Total Height of Stairs: FTF",
+	"Total Going of Stairs", "Total Width of Stairs (overall)", "Bottom Tread Rise", "Tread Going", "No. of Treads",
+	"Tread Open [1] or Closed [2] or BMS2402 [3]", "Req Handrails B [0] L [1] R [2]",
+	"Bottom Design 50x100 RHS [1], 8 x 250 [2], None [3]", "Landing Stringer Design 50x100 RHS [1] 8 x 250 [2] None [3]",
+	"300mm Handrail Extension", "Landing Height", "Landing Width", "Landing Length",
+	"Staircase Alignment to Landing Left [1], Right [2]", "Landing HR EXIT Hole Left [1] Right [2] Forward [3] None [0]",
+	"Landing Posts", "Landing Posts Bracing (over 2m)", "Staircase Pitch", "Upgrades / Non-standard / Notes",
 )
+# Column A of the workbook's Job Form, rows 1-34, and its standard notes in columns E-G.
+JOB_FORM_LABELS = (
+	"Works Order Number", "Sales Order", "Customer Name", "Company Name", "Customer Location", "Customer Lead No.",
+	"Order Route", "Customer Tel", "Customer Email", "Order Date", "Expected Fabrication Completion Date",
+	"Expected Finishing's Completion Date", "Expected Dispatch Date", "Product", "Design", "Staircase Usage",
+	"Part K Category", "Total Height", "Total Runs", "Total Landings", "Additional Details", "Finishes", "Notes",
+	"Collection/Delivery", "Assembly", "Execution Classification", "Structural Drawings ID", "Drawings Confirmed",
+	"Longest Length", "Circa weight pre finish",
+)
+JOB_FORM_NOTES = (
+	"Powdercoat/galv/nosings etc.", "Deliver By FRI", "Galvanising to EN ISO 1461, Painting to EN ISO 12944-7",
+	"Technical Standard of Fabrication: BS EN 1090", "Welding Quality Standard: EN ISO 3834",
+	"If yes; fitting contract sent", "Hard copy of customer's written confirmation should be added to file",
+)
+
+
+def row_cells(html, label, table=0):
+	"""The cells after a row's label in the n-th table that has it, as text: the runs in workbook order."""
+	rows = re.findall(r'<tr><td class="field-name">' + re.escape(label) + r"</td>(.*?)</tr>", html, re.S)
+	return [re.sub(r"<[^>]+>", "", cell).strip() for cell in re.findall(r'<td class="run">(.*?)</td>', rows[table], re.S)]
 
 
 class TestPrints(FrappeTestCase):
@@ -51,17 +77,110 @@ class TestPrints(FrappeTestCase):
 	def test_staircase_print_has_every_chart_label(self):
 		html = self.render(self.pack(), "CAD Pack Staircase")
 		for label in CHART_LABELS:
-			self.assertIn(label, html)
+			self.assertIn(f">{label}<", html.replace("&#39;", "'"))
 
-	def test_staircase_print_has_both_pages(self):
-		html = self.render(self.pack(), "CAD Pack Staircase")
-		self.assertIn("Specification Chart", html)
-		self.assertIn("Specification Layout", html)
+	def test_staircase_print_has_every_job_form_line_and_note(self):
+		"""Jodie 19 Nov 2026: "i think you are missing the JOB Form Page"."""
+		html = self.render(self.pack(), "CAD Pack Staircase").replace("&#39;", "'")
+		for label in JOB_FORM_LABELS:
+			self.assertIn(f'<td class="field-name">{label}</td>', html)
+		for note in JOB_FORM_NOTES:
+			self.assertIn(note, html)
 
-	def test_wording_not_codes_and_clean_numbers(self):
+	def test_one_page_per_workbook_tab_in_its_order(self):
 		html = self.render(self.pack(), "CAD Pack Staircase")
-		for text in ("Extended", "Both", "Forward", "4.5mm Durbar"):
-			self.assertIn(text, html)
+		pages = [html.index(title) for title in ("<h2>Jobs Form</h2>", "<h2>Specification Chart</h2>", "<h2>Specification Layout</h2>")]
+		self.assertEqual(pages, sorted(pages))
+
+	def test_job_form_values(self):
+		html = self.render(self.pack(execution_classification="EXC3", collection_delivery="Delivery", assembly=1), "CAD Pack Staircase")
+		self.assertIn('<td class="field-name">Execution Classification</td><td>EXC3</td>', html)
+		self.assertIn('<td class="field-name">Collection/Delivery</td><td>Delivery</td>', html)
+		self.assertIn('<td class="field-name">Assembly</td><td>YES</td>', html)
+		self.assertIn('<td class="field-name">Total Runs</td><td>1</td>', html)
+		self.assertIn("Quoted WD: 25", html)
+		self.assertIn(frappe.utils.formatdate("2026-12-18"), html)
+
+	def test_coded_cells_show_the_cad_number_with_the_wording(self):
+		"""Jodie 19 Nov 2026: "The box needs to say the number because of the way our CAD works ... 1- Basic Com 2 - Spindle"."""
+		pack = self.pack(balustrade_type="Spindle")
+		pack.append("runs", {"tread_type": "Open", "handrails": "Right", "bottom_design": "8 x 250 mm Flat"})
+		pack.landings[0].update({"alignment_to_landing": "Left", "landing_stringer_design": "Std 50 x 100 mm Box"})
+		pack.save()
+		html = self.render(pack, "CAD Pack Staircase")
+		self.assertEqual(row_cells(html, "CB [1] or Domestic [2] or CC [3] or Dom P [4]"), ["2 - Spindle", "2 - Spindle", "", ""])
+		self.assertEqual(row_cells(html, "Tread Open [1] or Closed [2] or BMS2402 [3]"), ["Extended", "1 - Open", "", ""])
+		self.assertEqual(row_cells(html, "Req Handrails B [0] L [1] R [2]"), ["0 - Both", "2 - Right", "", ""])
+		self.assertEqual(row_cells(html, "Bottom Design 50x100 RHS [1], 8 x 250 [2], None [3]"), ["3 - None", "2 - 8 x 250 mm Flat", "", ""])
+		self.assertEqual(row_cells(html, "Landing Stringer Design 50x100 RHS [1] 8 x 250 [2] None [3]"), ["1 - Std 50 x 100 mm Box", "", "", ""])
+		self.assertEqual(row_cells(html, "Staircase Alignment to Landing Left [1], Right [2]"), ["1 - Left", "", "", ""])
+		self.assertEqual(row_cells(html, "Landing HR EXIT Hole Left [1] Right [2] Forward [3] None [0]"), ["3 - Forward", "", "", ""])
+		self.assertIn("4.5mm Durbar", html)
+
+	def test_a_landing_prints_under_the_run_it_follows(self):
+		pack = self.pack()
+		pack.append("runs", {"total_width_mm": 900})
+		pack.landings[0].after_run = 2
+		pack.save()
+		html = self.render(pack, "CAD Pack Staircase")
+		self.assertEqual(row_cells(html, "Landing Width"), ["", "950", "", ""])
+		self.assertEqual(row_cells(html, "Landing Length"), ["", "1,200", "", ""])
+		self.assertNotIn("Further Landings", html)
+
+	def test_a_landing_with_no_run_column_prints_under_the_chart(self):
+		"""More than one landing between runs is allowed (Q2), and a landing can come before the first run."""
+		pack = self.pack()
+		pack.append("landings", {"after_run": 1, "width_mm": 777})
+		pack.append("landings", {"after_run": 0, "width_mm": 666})
+		pack.save()
+		html = self.render(pack, "CAD Pack Staircase")
+		self.assertEqual(row_cells(html, "Landing Width"), ["950", "", "", ""])
+		self.assertIn("<h3>Further Landings</h3>", html)
+		self.assertIn(">After Run 1<", html)
+		self.assertIn(">Before Run 1<", html)
+		self.assertEqual(row_cells(html, "Landing Width", table=1), ["777", "666"])
+
+	def test_the_staircase_diagram_is_on_the_chart_page(self):
+		html = self.render(self.pack(), "CAD Pack Staircase")
+		self.assertIn('src="/assets/fabrication_works/images/staircase_terms.png"', html)
+		self.assertTrue(os.path.exists(frappe.get_app_path("fabrication_works", "public", "images", "staircase_terms.png")))
+		self.assertLess(html.index("<h2>Specification Chart</h2>"), html.index("staircase_terms.png"))
+		self.assertLess(html.index("staircase_terms.png"), html.index("<h2>Specification Layout</h2>"))
+
+	def test_the_picture_is_the_layout_and_the_extra_image_follows_it(self):
+		"""Jodie 19 Nov 2026: "that staircase picture is the layout with dims ... the other attach could be extra image"."""
+		self.assertEqual(frappe.get_meta("CAD Pack").get_label("layout_attachment"), "Extra Image")
+		html = self.render(self.pack(staircase_picture="/files/layout-dims.png", layout_attachment="/files/extra.jpg"), "CAD Pack Staircase")
+		layout = html.index("<h2>Specification Layout</h2>")
+		self.assertLess(layout, html.index("/files/layout-dims.png"))
+		self.assertLess(html.index("/files/layout-dims.png"), html.index("/files/extra.jpg"))
+		html = self.render(self.pack(layout_attachment="/files/extra-notes.pdf"), "CAD Pack Staircase")
+		self.assertIn("Extra file attached: extra-notes.pdf", html)
+
+	def test_drawings_confirmed_says_whether_one_is_needed(self):
+		cell = '<td class="field-name">Drawings Confirmed</td><td>{}</td>'
+		html = self.render(self.pack(drawing_requirement="Production drawings only"), "CAD Pack Staircase")
+		self.assertIn(cell.format("Not needed (Production drawings only)"), html)
+		html = self.render(self.pack(drawing_requirement="Customer drawings + sign-off"), "CAD Pack Staircase")
+		self.assertIn(cell.format("Not yet sent"), html)
+		html = self.render(self.pack(drawing_requirement="Customer drawings + sign-off", drawings_confirmed="Signed copy on file 02/12/2026"), "CAD Pack Staircase")
+		self.assertIn(cell.format("Signed copy on file 02/12/2026"), html)
+
+	def test_drawings_confirmed_shows_the_latest_confirmation(self):
+		from fabrication_works.tests.test_drawing_confirmation import EMAIL, TestDrawingConfirmation
+
+		TestDrawingConfirmation.setUpClass()
+		flow = TestDrawingConfirmation()
+		confirmation = flow.sent()
+		pack = frappe.get_doc("CAD Pack", confirmation.cad_pack)
+		self.assertIn(f"Sent to customer ({confirmation.name})", self.render(pack, "CAD Pack Staircase"))
+		frappe.set_user(EMAIL)
+		try:
+			flow.approve(confirmation)
+		finally:
+			frappe.set_user("Administrator")
+		signed = frappe.utils.formatdate(frappe.utils.nowdate())
+		self.assertIn(f"Approved, signed {signed} ({confirmation.name})", self.render(pack, "CAD Pack Staircase"))
 
 	def test_each_run_prints_the_staircases_balustrade(self):
 		"""JV-2 (Jodie 14 Nov 2026): WO-80020687 printed the run's Classic Spindle under Balustrade Type Glass."""
@@ -69,7 +188,7 @@ class TestPrints(FrappeTestCase):
 			if not frappe.db.exists("Balustrade Type", name):
 				frappe.get_doc({"doctype": "Balustrade Type", "balustrade_type_name": name}).insert()
 		html = self.render(self.pack(balustrade_type="Glass"), "CAD Pack Staircase")
-		self.assertIn('<td class="field-name">Handrail / Balustrade</td><td>Glass</td>', html)
+		self.assertEqual(row_cells(html, "CB [1] or Domestic [2] or CC [3] or Dom P [4]"), ["Glass", "", "", ""])
 		self.assertNotIn("Classic Spindle", html)
 		# Kamran 14 Nov 2026: measurements show the thousands separator, and only the decimals they have.
 		self.assertIn(">2,830.5<", html)
@@ -92,14 +211,24 @@ class TestPrints(FrappeTestCase):
 			self.assertIn("Composite board", html, print_format)
 			self.assertIn("Brand X, grey", html, print_format)
 
-	def test_a_blank_note_prints_no_heading(self):
-		"""Found on the copy: a real Quotation's note held only tab characters and printed an empty heading."""
-		html = self.render(self.pack(customer_notes="\t\t\t", upgrades_notes="<p> </p>"), "CAD Pack Staircase")
+	def test_a_blank_note_prints_nothing(self):
+		"""Found on the copy: a real Quotation's note held only tab characters and printed an empty heading.
+		The staircase print keeps the workbook's Notes line and Upgrades box, empty; the standard print has no heading."""
+		blank = {"customer_notes": "\t\t\t", "upgrades_notes": "<p> </p>"}
+		html = self.render(self.pack(**blank), "CAD Pack Staircase")
+		self.assertIn('<td class="field-name">Notes</td><td></td>', html)
+		self.assertIn("<tr><th>Upgrades / Non-standard / Notes</th></tr>\n\t\t<tr><td></td></tr>", html)
+		html = self.render(self.pack(category="Other Product", **blank), "CAD Pack Standard")
 		self.assertNotIn("Customer Notes", html)
 		self.assertNotIn("Upgrades / Non-standard / Notes", html)
 
-	def test_a_typical_staircase_prints_on_two_pages_like_the_workbook(self):
-		"""Workbook: one Specification Chart page and one Specification Layout page. Found on the copy: three."""
+	def test_notes_print_on_the_job_form_and_the_chart(self):
+		html = self.render(self.pack(), "CAD Pack Staircase")
+		self.assertIn('<td class="field-name">Notes</td><td><div><p>Customer wording</p></div></td>', html)
+		self.assertIn("<tr><td><div><p>Upgrade wording</p></div></td></tr>", html)
+
+	def test_a_typical_staircase_prints_on_three_pages_like_the_workbook(self):
+		"""Workbook: one page per tab, Job Form, Specification Chart and Specification Layout (Jodie 19 Nov 2026)."""
 		import io
 
 		from pypdf import PdfReader
@@ -111,7 +240,7 @@ class TestPrints(FrappeTestCase):
 		# own styles; the real PDF is counted on the cloud copy too.
 		html = re.sub(r"<link[^>]*>", "", self.render(pack, "CAD Pack Staircase"))
 		pdf = get_pdf(html, {"load-error-handling": "ignore", "load-media-error-handling": "ignore"})
-		self.assertEqual(len(PdfReader(io.BytesIO(pdf)).pages), 2)
+		self.assertEqual(len(PdfReader(io.BytesIO(pdf)).pages), 3)
 
 	def test_inhouse_notes_stay_off_both_prints(self):
 		for print_format in ("CAD Pack Staircase", "CAD Pack Standard"):
@@ -148,8 +277,9 @@ class TestPrints(FrappeTestCase):
 			pack.append("runs", {"total_width_mm": 900})
 		pack.save()
 		html = self.render(pack, "CAD Pack Staircase")
-		self.assertIn("Run 6", html)
-		self.assertEqual(html.count("<h3>Runs</h3>"), 2)
+		self.assertIn(">Run 6<", html)
+		self.assertIn(">Run 8<", html)  # the second chart has the workbook's four run columns too
+		self.assertEqual(html.count('<table class="chart">'), 2)
 
 	def test_user_text_is_escaped(self):
 		pack = self.pack(design="<script>alert(1)</script>")

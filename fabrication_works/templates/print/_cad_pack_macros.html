@@ -16,6 +16,16 @@
 .cad-pack tr { page-break-inside: avoid; }
 .cad-pack .keep { page-break-inside: avoid; }
 .cad-pack .page { page-break-before: always; }
+.cad-pack table.job-form td.field-name { width: 32%; }
+.cad-pack table.job-form td.note { width: 30%; font-size: 8pt; }
+.cad-pack table.quoted td.field-name { width: 26%; }
+.cad-pack table.quoted td.diagram { width: 34%; text-align: center; vertical-align: middle; border: none; }
+.cad-pack img.diagram { max-width: 100%; max-height: 190px; }
+.cad-pack table.chart th.item, .cad-pack table.chart td.field-name { width: 33%; }
+.cad-pack table.chart th.run, .cad-pack table.chart td.run { width: 10%; text-align: center; }
+.cad-pack table.chart th.key, .cad-pack table.chart td.key { width: 27%; font-size: 7.5pt; color: #555; }
+.cad-pack table.chart { margin-top: 6px; }
+.cad-pack table.upgrades { margin-top: 6px; }
 </style>
 {% endmacro %}
 {% macro special_requirements(doc) %}
@@ -35,6 +45,8 @@
 {% endif %}
 {% endmacro %}
 {# A note holding only blank characters or empty tags prints no heading (found on a real order on the copy). #}
+{# A note's own text for a table cell; nothing when it is blank. #}
+{% macro note_text(value) %}{% if frappe.utils.strip_html(value or "").strip() %}<div>{{ value }}</div>{% endif %}{% endmacro %}
 {% macro note(title, value) %}{% if frappe.utils.strip_html(value or "").strip() %}<h3>{{ title }}</h3><div>{{ value }}</div>{% endif %}{% endmacro %}
 {% macro notes(doc, show_inhouse=False) %}
 {{ note("Customer Notes", doc.customer_notes) }}

@@ -7,6 +7,8 @@
  "engine": "InnoDB",
  "field_order": [
   "tread_type_name",
+  "cad_code",
+  "display_name",
   "enabled",
   "description"
  ],
@@ -18,6 +20,22 @@
    "label": "Tread Type",
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "cad_code",
+   "fieldtype": "Data",
+   "label": "CAD Code",
+   "length": 10,
+   "in_list_view": 1,
+   "description": "The number your CAD uses for this entry, as in the workbook's key (for example 2 for Spindle). Printed before the wording."
+  },
+  {
+   "fieldname": "display_name",
+   "fieldtype": "Data",
+   "label": "Shown As",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The code and the wording, for example “2 - Spindle”. Worked out on save."
   },
   {
    "default": "1",
@@ -35,7 +53,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-07 18:00:00.000000",
+ "modified": "2026-11-23 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "Tread Type",
@@ -56,9 +74,10 @@
   }
  ],
  "quick_entry": 1,
- "search_fields": "enabled",
+ "search_fields": "enabled,cad_code",
  "sort_field": "tread_type_name",
  "sort_order": "ASC",
  "states": [],
- "title_field": "tread_type_name"
+ "title_field": "display_name",
+ "show_title_field_in_link": 1
 }

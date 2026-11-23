@@ -385,17 +385,22 @@
   {
    "fieldname": "execution_classification",
    "fieldtype": "Data",
-   "label": "Execution Classification"
+   "label": "Execution Classification",
+   "default": "EXC Class2",
+   "description": "Filled in as standard on every new CAD Pack (Jodie 19 Nov 2026); change it on a job when needed."
   },
   {
    "fieldname": "structural_drawings_id",
    "fieldtype": "Data",
-   "label": "Structural Drawings ID"
+   "label": "Structural Drawings ID",
+   "default": "GFS",
+   "description": "Filled in as standard on every new CAD Pack; change it on a job when needed."
   },
   {
    "fieldname": "drawings_confirmed",
    "fieldtype": "Data",
-   "label": "Drawings Confirmed"
+   "label": "Drawings Confirmed",
+   "description": "Leave blank to print the latest Drawing Confirmation's status and date signed; type here only to print something else."
   },
   {
    "fieldname": "longest_length_mm",
@@ -514,12 +519,14 @@
   {
    "fieldname": "staircase_picture",
    "fieldtype": "Attach Image",
-   "label": "Staircase Picture"
+   "label": "Staircase Picture",
+   "description": "The layout with dimensions. Printed on the Specification Layout page."
   },
   {
    "fieldname": "layout_attachment",
    "fieldtype": "Attach",
-   "label": "Layout With Dimensions"
+   "label": "Extra Image",
+   "description": "An extra picture or file, printed after the layout. The Staircase Picture is the layout with dimensions."
   },
   {
    "fieldname": "notes_section",
@@ -552,7 +559,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-14 20:56:45.721906",
+ "modified": "2026-11-23 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Fabrication Works",
  "name": "CAD Pack",

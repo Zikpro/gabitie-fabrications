@@ -167,6 +167,9 @@ def fill_pack(order):
 			pack.customer_lead_no = quotation.party_name
 		pack.upgrades_notes = quotation.get("custom_additionial_optional_extras_and_upgrades_note")
 	fill_rows(pack, order, quotation, unlisted)
+	# Shown on the new form straight away, not only after the first save (Jodie 19 Nov 2026: a new pack showed 0).
+	pack.total_runs = len(pack.runs)
+	pack.total_landings = len(pack.landings)
 	return pack
 
 

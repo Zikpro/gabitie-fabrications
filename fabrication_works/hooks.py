@@ -42,7 +42,15 @@ fixtures = [
 ]
 
 # Figures on the prints with the site's separators (Kamran 14 Nov 2026).
-jinja = {"methods": ["fabrication_works.prints.cad_figure"]}
+jinja = {
+	"methods": [
+		"fabrication_works.prints.cad_figure",
+		"fabrication_works.prints.cad_code",
+		"fabrication_works.prints.cad_select",
+		"fabrication_works.prints.chart_columns",
+		"fabrication_works.prints.drawings_confirmed",
+	]
+}
 
 # The sign-in page keeps only email and password (JV-5). Sign up is switched off in Website Settings.
 update_website_context = ["fabrication_works.portal.hide_frappe_cloud_login"]

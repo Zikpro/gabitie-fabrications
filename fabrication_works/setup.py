@@ -3,6 +3,7 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from fabrication_works.cad_codes import seed_cad_codes
 from fabrication_works.dimensions import add_help
 
 MODULE = "Fabrication Works"
@@ -88,6 +89,7 @@ def reconcile():
 	"""Safe to run any number of times."""
 	seed_elements()
 	seed_option_lists()
+	seed_cad_codes()
 	seed_confirmation_settings()
 	add_site_dependent_fields()
 	add_help()

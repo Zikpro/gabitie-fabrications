@@ -73,6 +73,20 @@ class TestMakeCADPack(FrappeTestCase):
 		self.assertEqual((pack.customer_notes, pack.inhouse_notes), ("<p>Customer</p>", "<p>In-house</p>"))
 		self.assertTrue(pack.is_new())
 
+	def test_a_new_pack_shows_its_totals_before_it_is_saved(self):
+		"""Jodie 19 Nov 2026: a new CAD Pack from the order showed Total Runs 0 and Total Landings 0."""
+		pack = make_cad_pack(self.order().name)
+		self.assertTrue(pack.is_new())
+		self.assertEqual((pack.total_runs, pack.total_landings), (2, 1))
+
+	def test_a_new_pack_has_the_standard_execution_class_and_drawings_id(self):
+		"""Jodie 19 Nov 2026: Execution Classification and Structural Drawings ID "should be standard"."""
+		pack = make_cad_pack(self.order().name)
+		self.assertEqual((pack.execution_classification, pack.structural_drawings_id), ("EXC Class2", "GFS"))
+		pack.execution_classification = "EXC3"
+		pack.insert()
+		self.assertEqual(frappe.db.get_value("CAD Pack", pack.name, "execution_classification"), "EXC3")
+
 	def test_rows_split_into_runs_and_landings_with_numbers(self):
 		pack = make_cad_pack(self.order().name)
 		self.assertEqual((len(pack.runs), len(pack.landings)), (2, 1))

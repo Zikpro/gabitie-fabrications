@@ -24,3 +24,11 @@ frappe.ui.form.on("CAD Pack", {
 		});
 	},
 });
+
+// Total Runs and Total Landings follow the tables as rows are added or removed; the server sets them again on save.
+function count_rows(frm) {
+	frm.set_value("total_runs", (frm.doc.runs || []).length);
+	frm.set_value("total_landings", (frm.doc.landings || []).length);
+}
+frappe.ui.form.on("CAD Pack Run", { runs_add: count_rows, runs_remove: count_rows });
+frappe.ui.form.on("CAD Pack Landing", { landings_add: count_rows, landings_remove: count_rows });

@@ -2,7 +2,10 @@
 
 import re
 
-from frappe.utils import escape_html, flt, fmt_money
+import frappe
+from frappe.utils import escape_html, flt, fmt_money, formatdate
+
+from fabrication_works.cad_codes import cad_code, cad_select  # noqa: F401 (jinja methods)
 
 PLAIN_NUMBER = re.compile(r"^\s*-?\d+(?:\.\d+)?\s*$")
 
@@ -18,3 +21,52 @@ def cad_figure(value):
 	text = f"{abs(number):.3f}".rstrip("0").rstrip(".")
 	decimals = len(text.split(".")[1]) if "." in text else 0
 	return fmt_money(number, precision=decimals)
+
+
+CUSTOMER_SIGN_OFF = "Customer drawings + sign-off"
+COLUMNS_PER_GROUP = 4  # the workbook's Specification Chart has Run 1 to Run 4
+
+
+def chart_columns(doc):
+	"""The Specification Chart's columns, as in the workbook: Run 1 to Run 4, each with the landing that follows that
+	run in its column. A second landing after the same run, or one before the first run, has no column there, so
+	it goes in a block of further landings under the chart. More than four runs continue in another chart."""
+	runs = list(doc.get("runs") or [])
+	following, further = {}, []
+	for landing in doc.get("landings") or []:
+		after = int(landing.get("after_run") or 0)
+		if 1 <= after <= len(runs) and after not in following:
+			following[after] = landing
+		else:
+			further.append(landing)
+	columns = [{"number": i, "run": run, "landing": following.get(i)} for i, run in enumerate(runs, 1)]
+	groups = [columns[i : i + COLUMNS_PER_GROUP] for i in range(0, len(columns), COLUMNS_PER_GROUP)] or [[]]
+	for group in groups:
+		start = group[0]["number"] if group else 1
+		while len(group) < COLUMNS_PER_GROUP:
+			group.append({"number": start + len(group), "run": None, "landing": None})
+	return {"groups": groups, "further": further}
+
+
+def drawings_confirmed(doc):
+	"""The Job Form's "Drawings Confirmed": what staff typed, else whether a confirmation is needed and the latest one's
+	status and signing date, from the Drawing Confirmations of this works order."""
+	if (doc.get("drawings_confirmed") or "").strip():
+		return escape_html(doc.drawings_confirmed)
+	requirement = doc.get("drawing_requirement")
+	if requirement and requirement != CUSTOMER_SIGN_OFF:
+		return escape_html(f"Not needed ({requirement})")
+	if not doc.get("works_order_no"):
+		return ""
+	latest = frappe.get_all(
+		"Drawing Confirmation",
+		filters={"works_order_no": doc.works_order_no, "docstatus": ["<", 2]},
+		fields=["name", "status", "date_signed"],
+		order_by="creation desc",
+		limit=1,
+	)
+	if not latest:
+		return "Not yet sent"
+	latest = latest[0]
+	signed = f", signed {formatdate(latest.date_signed)}" if latest.date_signed else ""
+	return escape_html(f"{latest.status}{signed} ({latest.name})")

@@ -3,6 +3,8 @@
 
 from frappe.model.document import Document
 
+from fabrication_works.cad_codes import set_display_name
+
 
 class BalustradeType(Document):
 	"""A list the site keeps itself, so a new option needs no development."""
@@ -10,3 +12,6 @@ class BalustradeType(Document):
 	def autoname(self):
 		self.balustrade_type_name = (self.balustrade_type_name or "").strip()
 		self.name = self.balustrade_type_name
+
+	def validate(self):
+		set_display_name(self, "balustrade_type_name")
