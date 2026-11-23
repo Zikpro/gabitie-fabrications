@@ -9,6 +9,13 @@ from fabrication_works.events.sales_order import CAD_DOCUMENTS
 
 
 class TestSalesOrderConnections(FrappeTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		from fabrication_works.tests import test_change_order as cco
+
+		cco.TestChangeOrder.setUpClass()  # here, not inside a test: it commits (TEST-LEAK-1)
+
 	def test_the_connections_list_the_cad_documents(self):
 		data = frappe.get_meta("Sales Order").get_dashboard_data()
 		groups = [g for g in data.transactions if g.get("label") == "CAD Pack"]
@@ -39,7 +46,6 @@ class TestSalesOrderConnections(FrappeTestCase):
 		from fabrication_works.portal import respond
 		from fabrication_works.tests import test_change_order as cco
 
-		cco.TestChangeOrder.setUpClass()
 		order, pack, confirmation = cco.TestChangeOrder().world(sent_confirmation=True)
 		frappe.set_user(cco.EMAIL)
 		respond(confirmation.name, "changes", notes="Glass balustrade")

@@ -67,6 +67,10 @@ class TestPrints(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
+		from fabrication_works.tests.test_drawing_confirmation import TestDrawingConfirmation
+
+		# Here, not inside a test: FrappeTestCase.setUpClass commits, which kept every pack made before it (TEST-LEAK-1).
+		TestDrawingConfirmation.setUpClass()
 		ensure_world()
 		for name in (STAIRCASES, "Other Product"):
 			if not frappe.db.exists("Item Category - Enquiry", name):
@@ -207,7 +211,6 @@ class TestPrints(FrappeTestCase):
 	def test_drawings_confirmed_shows_the_latest_confirmation(self):
 		from fabrication_works.tests.test_drawing_confirmation import EMAIL, TestDrawingConfirmation
 
-		TestDrawingConfirmation.setUpClass()
 		flow = TestDrawingConfirmation()
 		confirmation = flow.sent()
 		pack = frappe.get_doc("CAD Pack", confirmation.cad_pack)
