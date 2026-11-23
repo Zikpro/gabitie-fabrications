@@ -57,6 +57,31 @@ def inline_site_styles(html):
 	return re.sub(r"<link[^>]*>", inline, html), count
 
 
+def text_crossing_cell_borders(pdf):
+	"""Characters drawn across a table cell's border in a PDF, i.e. text running out of its cell (or off the page, as
+	the right-hand border is the page's edge). Returns (characters checked, borders found, [(page, x, text)])."""
+	import io
+
+	import pdfplumber
+
+	checked, found, crossing = 0, 0, []
+	with pdfplumber.open(io.BytesIO(pdf)) as document:
+		for number, page in enumerate(document.pages, 1):
+			borders = [r for r in page.rects if r["width"] < 2 and r["height"] > 3]
+			found += len(borders)
+			for char in page.chars:
+				if not char["text"].strip():
+					continue
+				checked += 1
+				middle = (char["top"] + char["bottom"]) / 2
+				if any(
+					b["top"] <= middle <= b["bottom"] and char["x0"] < b["x0"] - 0.2 and char["x1"] > b["x0"] + 0.2
+					for b in borders
+				):
+					crossing.append((number, round(char["x0"], 1), char["text"]))
+	return checked, found, crossing
+
+
 def row_cells(html, label, table=0):
 	"""The cells after a row's label in the n-th table that has it, as text: the runs in workbook order."""
 	rows = re.findall(r'<tr><td class="field-name">' + re.escape(label) + r"</td>(.*?)</tr>", html, re.S)
@@ -299,27 +324,39 @@ class TestPrints(FrappeTestCase):
 		html = frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=letter_head, no_letterhead=1)
 		self.assertNotIn("LETTER-HEAD", html)
 
+	def typical_pdf(self, print_format="CAD Pack Staircase", category=STAIRCASES):
+		"""The PDF of a pack shaped as the real WO-80020686 on the dev copy (23 Nov 2026): two runs, a mid landing with
+		no position, notes, a special requirement and the letter head, measured with the site's own print stylesheets."""
+		pack = self.pack(category=category, design="2x Runs with Mid Landing")
+		pack.append("runs", {"handrail_balustrade": "Classic Spindle", "total_height_ftf_mm": 1525, "tread_going_mm": 250, "no_of_treads": 8, "tread_type": "Extended", "handrails": "Left"})
+		pack.landings[0].update({"after_run": 0, "height_mm": 1525, "landing_stringer_design": "None", "alignment_to_landing": "Left", "post_bracing": 1})
+		pack.save()
+		html, inlined = inline_site_styles(frappe.get_print("CAD Pack", pack.name, print_format, letterhead=self.letter_head()))
+		self.assertGreater(inlined, 0, "no print stylesheet was inlined: the PDF would measure unstyled HTML")  # B208
+		return get_pdf(html, {"load-error-handling": "ignore", "load-media-error-handling": "ignore"})
+
 	def test_a_typical_staircase_prints_on_three_pages_like_the_workbook(self):
 		"""Workbook: one page per tab, Job Form, Specification Chart and Specification Layout (Jodie 19 Nov 2026).
-		Shaped as the real WO-80020686 on the dev copy, which ran to 4 pages (23 Nov): two runs, a mid landing with no
-		position, notes, a special requirement and the letter head, measured with the site's own print stylesheets."""
+		The real WO-80020686 on the dev copy ran to 4 pages (23 Nov)."""
 		import io
 
 		from pypdf import PdfReader
 
-		pack = self.pack(design="2x Runs with Mid Landing")
-		pack.append("runs", {"handrail_balustrade": "Classic Spindle", "total_height_ftf_mm": 1525, "tread_going_mm": 250, "no_of_treads": 8, "tread_type": "Extended", "handrails": "Left"})
-		pack.landings[0].update({"after_run": 0, "height_mm": 1525, "landing_stringer_design": "None", "alignment_to_landing": "Left", "post_bracing": 1})
-		pack.save()
-		html, inlined = inline_site_styles(frappe.get_print("CAD Pack", pack.name, "CAD Pack Staircase", letterhead=self.letter_head()))
-		self.assertGreater(inlined, 0, "no print stylesheet was inlined: the page count would measure unstyled HTML")  # B208
-		pdf = PdfReader(io.BytesIO(get_pdf(html, {"load-error-handling": "ignore", "load-media-error-handling": "ignore"})))
-		pages = [page.extract_text() for page in pdf.pages]
+		pages = [page.extract_text() for page in PdfReader(io.BytesIO(self.typical_pdf())).pages]
 		self.assertEqual(len(pages), 3, [p[:80] for p in pages])
 		for page, title in zip(pages, ("Jobs Form", "Specification Chart", "Specification Layout"), strict=True):
 			self.assertIn(title, page)
 			self.assertIn("LETTER-HEAD-TOP", page)
 			self.assertIn("LETTER-HEAD-FOOT", page)
+
+	def test_no_text_runs_past_its_cell_on_either_print(self):
+		"""The dev copy's PDF of WO-80020686 (24 Nov 2026): the Key column's "2 = Spindle, 3" and "Right Side, 3" ran past
+		the cell and the page edge, so the 3 was cut off. The PDF tool wraps as if text were narrower than it prints."""
+		for print_format, category in (("CAD Pack Staircase", STAIRCASES), ("CAD Pack Standard", "Other Product")):
+			checked, borders, crossing = text_crossing_cell_borders(self.typical_pdf(print_format, category))
+			self.assertGreater(checked, 500, print_format)  # B208: characters were read
+			self.assertGreater(borders, 50, print_format)  # and cell borders were found to test them against
+			self.assertEqual(crossing, [], print_format)
 
 	def test_inhouse_notes_stay_off_both_prints(self):
 		for print_format in ("CAD Pack Staircase", "CAD Pack Standard"):

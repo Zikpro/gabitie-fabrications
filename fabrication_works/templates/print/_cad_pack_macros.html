@@ -26,7 +26,9 @@
 .cad-pack table.chart th, .cad-pack table.chart td, .cad-pack table.quoted td, .cad-pack table.quoted th { font-size: 8pt; line-height: 1.15; padding: 1px 3px !important; }
 .cad-pack table.chart th.item, .cad-pack table.chart td.field-name { width: 31%; }
 .cad-pack table.chart th.run, .cad-pack table.chart td.run { width: 9.5%; text-align: center; }
-.cad-pack table.chart th.key, .cad-pack table.chart td.key { width: 31%; font-size: 7pt; color: #555; }
+/* The PDF tool wraps a line as if the text were narrower than it prints: the Key column's last word ran 2-3 pt past
+its cell and off the page edge (WO-80020686, dev copy, 23 Nov 2026). The room on the right takes it inside the cell. */
+.cad-pack table.chart th.key, .cad-pack table.chart td.key { width: 31%; font-size: 7pt; color: #555; padding-right: 8px !important; }
 .cad-pack table.chart { margin-top: 4px; }
 .cad-pack table.upgrades { margin-top: 4px; }
 </style>
