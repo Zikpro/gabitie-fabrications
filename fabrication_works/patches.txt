@@ -11,3 +11,4 @@ fabrication_works.patches.staircase_dimensions_figures_only
 fabrication_works.patches.category_drawing_requirement
 fabrication_works.patches.show_tprod_hide_old_finish
 fabrication_works.patches.cad_codes_from_the_workbook
+fabrication_works.patches.balustrade_list_as_the_workbook

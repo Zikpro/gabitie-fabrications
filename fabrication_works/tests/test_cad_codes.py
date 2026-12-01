@@ -4,9 +4,9 @@ the number because of the way our CAD works ... it could say 1 - Basic Com 2 - S
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from fabrication_works.cad_codes import BALUSTRADE_ENTRIES, cad_code, cad_select, seed_cad_codes
-from fabrication_works.patches import cad_codes_from_the_workbook
-from fabrication_works.tests.helpers import ensure_world
+from fabrication_works.cad_codes import BALUSTRADE_ENTRIES, BALUSTRADE_RETIRED, cad_code, cad_select, seed_cad_codes
+from fabrication_works.patches import balustrade_list_as_the_workbook, cad_codes_from_the_workbook
+from fabrication_works.tests.helpers import ensure_world, new_pack
 
 WORKBOOK_KEY = {
 	"Balustrade Type": {"Basic Commercial": "1", "Spindle": "2", "Classic Commercial": "3", "Domestic Panel": "4"},
@@ -27,13 +27,30 @@ class TestCadCodes(FrappeTestCase):
 			for name, code in codes.items():
 				self.assertEqual(frappe.db.get_value(doctype, name, ["cad_code", "display_name"]), (code, f"{code} - {name}"), name)
 
-	def test_the_hand_rail_types_are_on_the_list(self):
-		"""Classic Spindle is on 308 of 772 run rows of the site's staircase quotations: without it most packs
-		got a blank Balustrade Type."""
-		cad_codes_from_the_workbook.execute()
-		for name in BALUSTRADE_ENTRIES:
-			self.assertTrue(frappe.db.exists("Balustrade Type", name), name)
-		self.assertEqual(frappe.db.get_value("Balustrade Type", "Classic Spindle", ["cad_code", "display_name"]), ("", "Classic Spindle"))
+	def test_the_balustrade_list_is_the_workbooks_plus_glass_none_and_custom(self):
+		"""Jodie 1 Dec 2026: "make the list match the workbook (1 - Basic Commercial, 2 - Spindle, 3 - Classic
+		Commercial, 4 - Domestic Panel), plus Glass, None and Custom" ... "Glass, None, Custom and Extended treads have
+		no CAD number, so show the wording only"."""
+		for name in BALUSTRADE_RETIRED:
+			if not frappe.db.exists("Balustrade Type", name):
+				frappe.get_doc({"doctype": "Balustrade Type", "balustrade_type_name": name}).insert()
+		frappe.db.set_value("Balustrade Type", "Glass", "enabled", 0)  # the patch puts her list back on, whatever it found
+		pack = new_pack(balustrade_type="Commercial").insert()
+		balustrade_list_as_the_workbook.execute()
+		balustrade_list_as_the_workbook.execute()
+		offered = {row.name: row.display_name for row in frappe.get_all("Balustrade Type", filters={"enabled": 1}, fields=["name", "display_name"])}
+		self.assertEqual(offered, {
+			"Basic Commercial": "1 - Basic Commercial", "Spindle": "2 - Spindle", "Classic Commercial": "3 - Classic Commercial",
+			"Domestic Panel": "4 - Domestic Panel", "Glass": "Glass", "None": "None", "Custom": "Custom",
+		})
+		self.assertEqual(set(offered), set(BALUSTRADE_ENTRIES))  # what fresh installs seed is the same list
+		for name in ("Commercial", "Classic Spindle"):  # off the list, kept for the CAD Packs that use them
+			self.assertEqual(frappe.db.get_value("Balustrade Type", name, "enabled"), 0, name)
+		pack.reload()
+		pack.save()
+		self.assertEqual(pack.balustrade_type, "Commercial")
+		for doctype, name in (("Balustrade Type", "Glass"), ("Balustrade Type", "None"), ("Balustrade Type", "Custom"), ("Tread Type", "Extended")):
+			self.assertEqual(cad_code(doctype, name), name, f"{doctype} {name}: wording only")
 
 	def test_a_code_the_site_has_set_is_never_changed(self):
 		self.addCleanup(lambda: (frappe.db.set_value("Balustrade Type", "Spindle", "cad_code", ""), seed_cad_codes()))

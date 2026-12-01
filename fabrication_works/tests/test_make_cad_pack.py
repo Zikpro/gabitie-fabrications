@@ -112,6 +112,7 @@ class TestMakeCADPack(FrappeTestCase):
 		"""JV-2 (Jodie 14 Nov): one balustrade per staircase; the run rows and the print show it."""
 		if not frappe.db.exists("Balustrade Type", "Classic Spindle"):
 			frappe.get_doc({"doctype": "Balustrade Type", "balustrade_type_name": "Classic Spindle"}).insert()
+		frappe.db.set_value("Balustrade Type", "Classic Spindle", "enabled", 1)  # this test's own list (Jodie took it off live's, 1 Dec)
 		pack = make_cad_pack(self.order().name)
 		self.assertEqual(pack.balustrade_type, "Classic Spindle")
 		self.assertEqual([run.handrail_balustrade for run in pack.runs], ["Classic Spindle", "Classic Spindle"])
