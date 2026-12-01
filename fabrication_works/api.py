@@ -34,7 +34,10 @@ def listed(doctype, value, unlisted, label):
 	value = (value or "").strip()
 	if not value:
 		return None
-	if frappe.db.exists(doctype, value):
+	# Staff take an entry off a list by unticking Enabled (the form's pickers offer only enabled entries), so a
+	# switched-off entry is off the list here too (Jodie 1 Dec 2026: Commercial and Classic Spindle taken off).
+	filters = {"name": value, "enabled": 1} if frappe.get_meta(doctype).has_field("enabled") else {"name": value}
+	if frappe.db.exists(doctype, filters):
 		return value
 	unlisted.append(_("{0}: {1} (not on the {2} list)").format(label, value, doctype))
 	return None

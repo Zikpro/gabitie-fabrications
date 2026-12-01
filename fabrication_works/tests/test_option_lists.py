@@ -128,6 +128,25 @@ class TestOptionLists(FrappeTestCase):
 			put_back(stringer)
 			put_back(tread)
 
+	def test_a_value_switched_off_on_its_list_is_left_blank_and_named(self):
+		"""Staff take an entry off a list by unticking Enabled; the carry from the Quotation only checked that the
+		entry existed, so a switched-off Classic Spindle would still have filled every new pack (Jodie 1 Dec 2026)."""
+		order = making.TestMakeCADPack().order(custom_stringer_bar="Spiral")
+		for doctype, name in (("Stringer Type", "Spiral"), ("Tread Type", "Extended"), ("Balustrade Type", "Classic Spindle")):
+			if not frappe.db.exists(doctype, name):
+				frappe.get_doc({"doctype": doctype, frappe.get_meta(doctype).autoname.split(":", 1)[1]: name}).insert(ignore_permissions=True)
+			frappe.db.set_value(doctype, name, "enabled", 0)
+		pack = make_cad_pack(order.name)
+		self.assertIsNone(pack.stringer_type)
+		self.assertIsNone(pack.runs[0].tread_type)
+		self.assertIsNone(pack.balustrade_type)
+		for line in ("Spiral (not on the Stringer Type list)", "Extended (not on the Tread Type list)", "Classic Spindle (not on the Balustrade Type list)"):
+			self.assertIn(line, pack.extra_information)
+		for doctype, name in (("Stringer Type", "Spiral"), ("Tread Type", "Extended"), ("Balustrade Type", "Classic Spindle")):
+			frappe.db.set_value(doctype, name, "enabled", 1)
+		pack = make_cad_pack(order.name)  # switched back on, they carry again
+		self.assertEqual((pack.stringer_type, pack.runs[0].tread_type, pack.balustrade_type), ("Spiral", "Extended", "Classic Spindle"))
+
 	def test_every_list_has_its_seed_definition(self):
 		for name, spec in OPTION_LISTS.items():
 			self.assertTrue(frappe.get_meta(name).has_field(spec["field"]), name)
