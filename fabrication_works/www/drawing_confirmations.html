@@ -5,6 +5,7 @@
 <div class="fw-portal">
 <h1>Drawing confirmations</h1>
 {% if confirmations %}
+<div class="table-responsive">{# a 390 px phone: the table scrolls in its box, the page does not (axe walk, 1 Dec 2026) #}
 <table class="table">
 	<tr><th>Confirmation</th><th>Order</th><th>Sales Order</th><th>Date</th><th>Status</th></tr>
 	{% for row in confirmations %}
@@ -17,11 +18,13 @@
 	</tr>
 	{% endfor %}
 </table>
+</div>
 {% else %}
 <p>You have no drawing confirmations yet. When your drawings are ready we will email you a link.</p>
 {% endif %}
 {% if change_orders %}
 <h2 class="mt-4">Change orders</h2>
+<div class="table-responsive">
 <table class="table">
 	<tr><th>Change Order</th><th>Order</th><th>Sales Order</th><th>Date</th><th>Change (before VAT)</th><th>Status</th></tr>
 	{% for row in change_orders %}
@@ -35,6 +38,7 @@
 	</tr>
 	{% endfor %}
 </table>
+</div>
 {% endif %}
 </div>
 {% endblock %}

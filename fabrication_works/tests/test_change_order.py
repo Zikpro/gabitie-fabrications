@@ -1,5 +1,7 @@
 """Oracle: Requirements v1.3 section 6, R3 to R6, R11, and the workbook's Construction Change form."""
 
+import re
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import flt, getdate, nowdate, set_request
@@ -359,6 +361,26 @@ class TestChangeOrder(FrappeTestCase):
 		html = get_response("drawing-confirmations").get_data(as_text=True)
 		for text in (first.name, second.name, "250.00", "-40.00", "Change (before VAT)"):
 			self.assertIn(text, html)
+
+	def test_customer_list_fits_a_phone(self):
+		"""Axe walk on dev (1 Dec 2026): at 390 px the confirmations table was 552 px wide, so the whole page scrolled
+		sideways. Each table now scrolls inside its own box (Bootstrap table-responsive)."""
+		order, _pack, _confirmation = self.world()
+		self.change(order, price=250)
+		frappe.set_user(EMAIL)
+		set_request(method="GET", path="/drawing-confirmations")
+		self.addCleanup(lambda: delattr(frappe.local, "request") if hasattr(frappe.local, "request") else None)
+		frappe.local.form_dict = frappe._dict()
+		frappe.clear_cache()
+		html = get_response("drawing-confirmations").get_data(as_text=True)
+		tables = html.count("<table")
+		self.assertGreater(tables, 0, "the change orders list must be on the page")  # B208
+		self.assertEqual(len(re.findall(r'<div class="table-responsive">\s*<table', html)), tables, html[:600])
+		# and the confirmations list, which shows only once one is sent: in the page's own template
+		with open(frappe.get_app_path("fabrication_works", "www", "drawing_confirmations.html")) as handle:
+			template = re.sub(r"\{#.*?#\}", "", handle.read(), flags=re.S)
+		self.assertEqual(template.count("<table"), 2)
+		self.assertEqual(len(re.findall(r'<div class="table-responsive">\s*<table', template)), 2)
 
 	def test_an_answer_locks_the_record_before_reading_its_status(self):
 		"""Two answers at the same moment: the second must wait for the first and get a sentence, not a timestamp error."""
