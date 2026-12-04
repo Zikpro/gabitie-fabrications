@@ -21,7 +21,7 @@ MIGRATED 2026-11-07 — source register is memory project_gabitie.md (and its Ka
 | CONN-1 | 2026-11-07 | Find the cause of `1040 Too many connections` and brief 500s on the copy; check whether live is exposed | QA report | OPEN |
 | CFG-2 | 2026-11-07 | At go-live tick Issues CAD Packs on Gabitie Group Ltd | Req U7 | OPEN |
 | PH2-CREATE | 2026-11-07 | Create button and filling | Req U4 | CLAIMED-DONE walk 19/19 docs/QA_2026-11-07.md 2026-11-07 |
-| PH2-QF | 2026-11-05 | Repair "Sales order to QF" webhook | Req 7.1 | OPEN: waits for Jodie's address |
+| PH2-QF | 2026-11-05 | Repair "Sales order to QF" webhook | Req 7.1 | OPEN: Jodie 4 Dec (WhatsApp): "its not been set up i couldnt work it out i think its been a while" — no Pabbly workflow exists on her side (explains the 404). Proposed to Kamran: offer to set it up with her (in scope per Kamran 5 Nov, Phase 2); needs her Pabbly access and how QF accepts orders (API / import / Pabbly app — unknown, not guessed). Webhook stays off |
 | PRINT-1 | 2026-11-07 | Confirm in review: in-house notes kept off both CAD Pack prints, as the CAD Pack may go to the customer. Workshop may want them | Req section 4 | OPEN |
 | PRINT-2 | 2026-11-07 | Check CAD Pack prints on the copy as PDF with letter head, and pictures once files are restored; side-by-side with the workbook | Plan phase 3 | OPEN |
 | DIM-2 | 2026-11-07 | The enabled Quotation formats print dimensions with raw {{row.field}}: number fields would print 2830.0 and lose 187.50. Conversion needs those formats edited too, or dimensions stay text with numeric validation. Decide with DIM-1 | Read of format_data on the copy | OPEN |
